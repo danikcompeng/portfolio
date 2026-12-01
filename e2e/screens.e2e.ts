@@ -19,7 +19,7 @@ const themes = ["dark", "light"] as const;
 
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
-  // Scroll the whole page once so below-the-fold reveals have played, then return.
+  // Scroll the whole page once so lazy posters and loops near each section have loaded, then return.
   await page.evaluate(async () => {
     const step = Math.round(window.innerHeight * 0.7);
     for (let y = 0; y < document.documentElement.scrollHeight; y += step) {

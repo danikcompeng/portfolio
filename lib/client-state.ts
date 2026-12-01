@@ -41,8 +41,6 @@ export function useTheme(): Theme | null {
 
 export function setTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
-  // The browser's own chrome follows (the server renders the dark colour).
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0d0e10" : "#f9fafb");
   try {
     localStorage.setItem("theme", theme);
   } catch {

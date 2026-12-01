@@ -80,10 +80,11 @@ function shownFrame(phone: Element | null, theme: Theme): string | null {
   const v = phone?.querySelector("video");
   if (v && v.readyState >= 2 && v.videoWidth && getComputedStyle(v).opacity !== "0") {
     try {
+      // Half the file's size (still sharper than the phone shows it), so the encode stays quick.
       const c = document.createElement("canvas");
-      c.width = v.videoWidth;
-      c.height = v.videoHeight;
-      c.getContext("2d")?.drawImage(v, 0, 0);
+      c.width = Math.round(v.videoWidth / 2);
+      c.height = Math.round(v.videoHeight / 2);
+      c.getContext("2d")?.drawImage(v, 0, 0, c.width, c.height);
       return c.toDataURL("image/jpeg", 0.86);
     } catch {
       // A tainted or unreadable frame: the poster will do.

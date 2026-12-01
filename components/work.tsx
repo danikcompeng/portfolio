@@ -107,7 +107,7 @@ const apps: App[] = [
 ];
 
 // The phone's width per layout (keep in sync with .project-media in app/globals.css).
-const SIZES = "(min-width: 1100px) 300px, min(72vw, 300px)";
+const SIZES = "(min-width: 1100px) 340px, min(72vw, 300px)";
 
 /** Every project's case study link. The name tells the three apart, like "Demo video of Orbit". */
 function CaseStudyLink({ slug, name }: { slug: string; name: string }) {
@@ -157,9 +157,9 @@ function Project({ app, first }: { app: App; first: boolean }) {
           </div>
           <div>
             <dt>Key decision</dt>
-            <dd>
-              <p className="font-semibold tracking-[-0.01em]">{app.decision.title}</p>
-              <p className="mt-1 text-ink-muted">{app.decision.body}</p>
+            {/* The title runs in, so no label ever stacks on it (finish review, round 18). */}
+            <dd className="text-ink-muted">
+              <strong className="font-semibold tracking-[-0.01em] text-ink">{app.decision.title}.</strong> {app.decision.body}
             </dd>
           </div>
           <div>
@@ -191,14 +191,16 @@ function Project({ app, first }: { app: App; first: boolean }) {
 
 export function Work() {
   return (
-    <section id="work" className="mx-auto max-w-[var(--max)] px-[var(--gutter)]" aria-labelledby="work-title">
-      {/* Named for screen readers and the nav; the three apps' own names carry the page. */}
-      <h2 id="work-title" className="sr-only">
-        Work
-      </h2>
-      {apps.map((app, i) => (
-        <Project key={app.id} app={app} first={i === 0} />
-      ))}
+    <section id="work" aria-labelledby="work-title">
+      <div className="mx-auto max-w-[var(--max)] px-[var(--gutter)]">
+        {/* Named for screen readers and the nav; the three apps' own names carry the page. */}
+        <h2 id="work-title" className="sr-only">
+          Work
+        </h2>
+        {apps.map((app, i) => (
+          <Project key={app.id} app={app} first={i === 0} />
+        ))}
+      </div>
     </section>
   );
 }

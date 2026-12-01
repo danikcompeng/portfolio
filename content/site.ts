@@ -188,8 +188,8 @@ export const orbit = {
     caption: "The 3D map, turning and growing",
     alt: "A recording of Orbit's 3D map on the demo account: you as a planet in the centre and 20 demo contacts on tilted rings, turned with a drag, then Watch it grow replaying the network from Sep 28 to Today.",
   },
-  // The case study's header phone (public/media/orbit-today-*): a screen neither the tile nor
-  // the hero loop shows.
+  // The case study's header phone (public/media/orbit-today-*): a screen the home page's loop
+  // doesn't show.
   screens: {
     today: {
       alt: "Orbit's Today screen on the demo account, Wednesday, November 25: 12 applications sent, 5 in process, 1 offer, then Follow up, 6 due: Isabel Cruz 9 days overdue, Marcus Reid 5, Sam Okafor 2 and Hana Kim 1, each a demo contact with a Log button.",

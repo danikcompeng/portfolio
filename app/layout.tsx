@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { hero } from "@/content/site";
+import { THEME_COLOR } from "@/lib/theme-color";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -22,15 +23,15 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  // Dark by default (round 18); a meta tag can't know a stored light choice before paint.
-  themeColor: "#0d0e10",
-};
+// Dark by default (round 18). The theme toggle sets this tag to the theme in use once the page
+// has hydrated; the head script leaves it alone, since React 19 re-inserts a hoisted <meta>
+// whose content changed before hydration (a second, dark tag: code-reviewer, round 18).
+export const viewport: Viewport = { themeColor: THEME_COLOR.dark };
 
 // Runs in <head> before first paint: the stored choice wins, else dark (round 18: dark by
 // default, whatever the system says). A plain inline script, not next/script, so it can't run
 // late (plans/portfolio.md D1).
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t="dark"}document.documentElement.setAttribute("data-theme",t);if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f9fafb")}}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()`;
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t="dark"}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -86,6 +86,10 @@ without its file fails a unit test, and `scripts/check-built-html.mjs` fails the
 
 ## 5. Design direction
 
+> **Superseded by round 18 (2026-12-01).** The page below this note is the round 10 to 17 page
+> (three-phone hero, tiles, no glow). The current direction is round 18's "Look" and the
+> direction contract in `.impeccable/surfaces/app-page-tsx.md`.
+
 This section is the bar for the design-critic and the finish review. Updated in round 15 to
 the page as it stands (three-phone hero since round 10, motion since round 12).
 

@@ -19,10 +19,10 @@
   --line-strong: light-dark(oklch(0.2 0.01 260 / 0.22), oklch(1 0 0 / 0.18));
   --shadow-color: light-dark(oklch(0.25 0.02 260 / 0.2), oklch(0 0 0 / 0.55));
   /* The ground's dot grid, and each app's glow behind its phone (round 18). */
-  --dot: light-dark(oklch(0.2 0.01 260 / 0.1), oklch(1 0 0 / 0.075));
-  --bw-glow: light-dark(oklch(0.85 0.09 130 / 0.5), oklch(0.68 0.12 136 / 0.3));
-  --as-glow: light-dark(oklch(0.86 0.08 50 / 0.5), oklch(0.68 0.15 45 / 0.3));
-  --or-glow: light-dark(oklch(0.85 0.07 265 / 0.55), oklch(0.64 0.15 268 / 0.34));
+  --dot: light-dark(oklch(0.2 0.01 260 / 0.07), oklch(1 0 0 / 0.075));
+  --bw-glow: light-dark(oklch(0.85 0.09 130 / 0.42), oklch(0.7 0.13 136 / 0.42));
+  --as-glow: light-dark(oklch(0.86 0.08 50 / 0.4), oklch(0.68 0.15 45 / 0.27));
+  --or-glow: light-dark(oklch(0.85 0.07 265 / 0.45), oklch(0.66 0.16 268 / 0.44));
 
   /* Bitewise: matcha, from meal-cost-tracker DESIGN.md (matcha / night-matcha). */
   --bw-field: light-dark(oklch(0.948 0.03 128), oklch(0.215 0.028 135));
@@ -95,11 +95,8 @@ html {
 /* While a Demo video dialog is open the page behind it doesn't scroll (iOS drags included). */
 html[data-dialog] {
   overflow: hidden;
-  /* The scrollbar's gutter sits outside the ::backdrop: dim it to match. */
-  background: light-dark(
-    color-mix(in oklch, var(--bg), oklch(0.25 0.004 260) 35%),
-    color-mix(in oklch, var(--bg), oklch(0.1 0.004 260) 60%)
-  );
+  /* The scrollbar's gutter sits outside the ::backdrop: match it (a frost in light, a dim in dark). */
+  background: light-dark(var(--bg), color-mix(in oklch, var(--bg), oklch(0.1 0.004 260) 60%));
 }
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -128,9 +125,6 @@ body {
 a {
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
-}
-.tabular {
-  font-variant-numeric: tabular-nums;
 }
 h1,
 h2,
@@ -402,8 +396,8 @@ body {
 }
 /* A hairline inside the gutters, for sections that carry their own gutter padding. */
 .section {
-  padding-block: clamp(80px, 10vw, 136px);
-  background: linear-gradient(var(--line), var(--line)) top center / calc(100% - 2 * var(--gutter)) 1px no-repeat;
+  padding-block: clamp(64px, 7vw, 96px);
+  background: linear-gradient(var(--line-strong), var(--line-strong)) top center / calc(100% - 2 * var(--gutter)) 1px no-repeat;
 }
 
 .hero {
@@ -418,9 +412,9 @@ body {
 
 /* Work: one article per app, the same anatomy for all three. One column below 1100 px (name,
    phone, details); from there text beside the phone, the phone alternating sides. */
+/* Full-bleed, so a glow fades out at the screen's edge rather than at the content's; the page
+   never scrolls sideways for it. The content inside keeps the usual width and gutters. */
 #work {
-  padding-bottom: clamp(24px, 4vw, 48px);
-  /* The glows may reach past the gutters; the page never scrolls sideways for them. */
   overflow-x: clip;
 }
 .project {
@@ -430,7 +424,7 @@ body {
   grid-template-areas: "head" "media" "body";
   row-gap: clamp(32px, 5vw, 48px);
   padding-block: clamp(48px, 7vw, 96px);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-strong);
 }
 .project-bw {
   --accent: var(--bw-accent);
@@ -460,19 +454,24 @@ body {
   align-items: center;
   gap: 18px;
 }
-/* The app's colour, as light falling behind its phone: soft, no edge, under everything. */
+/* The app's colour, as light falling behind its phone: a pool well past the phone's edges,
+   soft all the way out, under everything (finish review, round 18: it was hidden behind it). */
 .project-media::before {
   content: "";
   position: absolute;
   z-index: -1;
   left: 50%;
   top: 46%;
-  width: 190%;
-  aspect-ratio: 1;
+  width: 300%;
+  aspect-ratio: 0.8;
   translate: -50% -50%;
-  /* Gone by 72% of its radius: soft, and faded out before the section's clip edge at 1440. */
-  background: radial-gradient(closest-side, var(--glow), transparent 72%);
+  background: radial-gradient(closest-side, var(--glow), transparent);
   pointer-events: none;
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
+/* Behind an open Demo video the pools would blur into a smear: they step out. */
+html[data-dialog] .project-media::before {
+  opacity: 0;
 }
 /* While its Demo video is open, the phone is "in" the dialog (round 12). */
 .project-media[data-away] .phone {
@@ -501,8 +500,12 @@ body {
     grid-template-areas: "media head" "media body";
   }
   .project-media {
-    --phone-w: 300px;
+    --phone-w: 340px;
     align-self: center;
+  }
+  /* The text column is capped by the grid; the spec lines run to its edge on both sides. */
+  .spec {
+    max-width: none;
   }
 }
 
@@ -591,7 +594,7 @@ body {
 .skill-items {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 6px 28px;
   margin-top: 10px;
 }
 
@@ -745,8 +748,8 @@ body {
 }
 /* Stage the focus (round 12): the page behind dims and softly blurs. */
 .demo-dialog::backdrop {
-  /* Lighter in light mode, so the page behind reads as dimmed, not muddy. */
-  background: light-dark(oklch(0.25 0.004 260 / 0.35), oklch(0.1 0.004 260 / 0.6));
+  /* Light: a white frost (a grey dim read as muddy, design-critic round 18); dark: a dim. */
+  background: light-dark(oklch(0.985 0.002 260 / 0.74), oklch(0.1 0.004 260 / 0.6));
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }

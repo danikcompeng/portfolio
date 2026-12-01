@@ -207,10 +207,48 @@ test("each Demo video tour starts past its login, on a settled screen", async ({
 test("the Demo video grows from the loop's current frame, not its poster", async ({ page }) => {
   await page.goto("/");
   await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
-  await page.waitForTimeout(1500);
+  // Into the swap (about 7 s), well away from the poster's Today at 3.2 s.
+  await page.evaluate((s) => {
+    const v = document.querySelector<HTMLVideoElement>(s)!;
+    v.currentTime = 7;
+  }, loop("bitewise"));
+  await expect.poll(() => time(page, loop("bitewise"))).toBeGreaterThan(7);
   await page.getByRole("button", { name: "Demo video of Bitewise" }).evaluate((b: HTMLElement) => b.click());
   const still = await page.locator("dialog[open] .demo-still").getAttribute("src");
   expect(still).toMatch(/^data:image\/jpeg;base64,/);
+  // The still is the frame the loop paused on (the dialog pauses it), and not the poster.
+  const diffs = await page.evaluate(
+    async ([s, stillSrc]) => {
+      const v = document.querySelector<HTMLVideoElement>(s)!;
+      const px = (src: CanvasImageSource) => {
+        const c = document.createElement("canvas");
+        c.width = 393;
+        c.height = 852;
+        const x = c.getContext("2d")!;
+        x.drawImage(src, 0, 0, 393, 852);
+        return x.getImageData(0, 0, 393, 852).data;
+      };
+      const load = async (src: string) => {
+        const im = new Image();
+        im.src = src;
+        await im.decode();
+        return im;
+      };
+      const diff = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
+        let sum = 0;
+        for (let i = 0; i < a.length; i += 4) sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+        return sum / (a.length / 4) / 3;
+      };
+      const frame = px(v);
+      const still = px(await load(stillSrc!));
+      const poster = px(await load(document.querySelector<HTMLImageElement>("#bitewise img.only-dark")!.currentSrc));
+      return { toFrame: diff(still, frame), toPoster: diff(still, poster) };
+    },
+    [loop("bitewise"), still] as const,
+  );
+  // JPEG at half size: within a few levels of the frame; far from the poster.
+  expect(diffs.toFrame).toBeLessThan(3);
+  expect(diffs.toPoster).toBeGreaterThan(diffs.toFrame + 3);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Bitewise demo video" })).toBeHidden();
 });

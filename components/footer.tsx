@@ -18,6 +18,9 @@ export function Footer({ onHome = false }: { onHome?: boolean }) {
           <PageLink href={`${home}#work`} className={linkClass}>
             Work
           </PageLink>
+          <PageLink href={`${home}#skills`} className={linkClass}>
+            Skills
+          </PageLink>
           <PageLink href={`${home}#about`} className={linkClass}>
             About
           </PageLink>

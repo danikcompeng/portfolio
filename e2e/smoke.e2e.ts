@@ -50,6 +50,21 @@ test("external links open in a new tab safely, and none point anywhere unplanned
   }
 });
 
+const NUMBERS: Record<string, [site.Stat, string][]> = {
+  bitewise: [
+    [site.bitewise.stats.unitTests, "unit tests"],
+    [site.bitewise.stats.codeReviews, "code reviews"],
+  ],
+  ascend: [
+    [site.ascend.stats.unitTests, "unit and database tests"],
+    [site.ascend.stats.findings, "review findings"],
+  ],
+  orbit: [
+    [site.orbit.stats.unitTests, "unit tests"],
+    [site.orbit.stats.findings, "review findings"],
+  ],
+};
+
 const APPS = [
   { name: "Bitewise", title: "#bw-title", slug: "bitewise", app: site.bitewise, code: site.links.bitewiseCode },
   { name: "Ascend", title: "#as-title", slug: "ascend", app: site.ascend, code: site.links.ascendCode },
@@ -59,13 +74,65 @@ const APPS = [
 test("the home page is the hero, the three apps, Skills, About and Contact; every anchor lands", async ({ page }) => {
   await page.goto("/");
   expect(await page.$$eval("main > section", (ss) => ss.map((s) => s.id))).toEqual(["top", "work", "skills", "about", "contact"]);
-  expect(await page.$$eval("#work > article", (as) => as.map((a) => a.id))).toEqual(["bitewise", "ascend", "orbit"]);
+  expect(await page.$$eval("#work article", (as) => as.map((a) => a.id))).toEqual(["bitewise", "ascend", "orbit"]);
   // Every same-page anchor lands on something.
   const hashes = await page.$$eval('a[href^="#"], a[href^="/#"]', (as) => as.map((a) => a.getAttribute("href")!.split("#")[1]));
   for (const id of hashes) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
   // Removed in round 18: the three-phone hero, the tiles, the button.
   await expect(page.locator(".hero-phones, .tile, .screen-crop, [data-reveal]")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "See the work" })).toHaveCount(0);
+});
+
+for (const [label, opts] of [
+  ["390", PHONE],
+  ["1440", DESKTOP],
+] as const) {
+  test(`projects first: Bitewise's name and the top of its phone are in the first screen (${label})`, async ({ browser }) => {
+    const ctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await expect(page.locator("#bw-title")).toBeInViewport();
+    if (label === "1440") await expect(page.locator("#bitewise .project-media .phone")).toBeInViewport();
+    await ctx.close();
+  });
+}
+
+test("the heading outline: the name, then Work's three apps, Skills' six groups, About, Contact", async ({ page }) => {
+  await page.goto("/");
+  // The Demo video dialogs' own titles aren't part of the page's outline.
+  const outline = await page.$$eval("main :is(h1, h2, h3):not(dialog *)", (hs) => hs.map((h) => `${h.tagName} ${h.textContent?.trim()}`));
+  expect(outline).toEqual([
+    `H1 ${site.hero.name}`,
+    "H2 Work",
+    "H3 Bitewise",
+    "H3 Ascend",
+    "H3 Orbit",
+    "H2 Skills",
+    ...site.skills.map((g) => `H3 ${g.group}`),
+    "H2 About",
+    "H2 Contact",
+  ]);
+});
+
+test("the home link preview: its own image, alt and the hero line as description", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", site.hero.line);
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /^Dani Kainikkara: I design, build and test apps end to end\./);
+  const og = page.locator('meta[property="og:image"]');
+  const image = await page.request.get(new URL((await og.getAttribute("content"))!, page.url()).pathname);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toBe("image/png");
+});
+
+test("the browser chrome follows the theme: one theme-color tag, dark by default, light once chosen", async ({ browser }) => {
+  const ctx = await themed(browser, "light");
+  const page = await ctx.newPage();
+  await page.goto("/", { waitUntil: "networkidle" });
+  const colours = () => page.$$eval('meta[name="theme-color"]', (ms) => ms.map((m) => m.getAttribute("content")));
+  await expect.poll(colours).toEqual(["#f9fafb"]);
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect.poll(colours).toEqual(["#0d0e10"]);
+  await ctx.close();
 });
 
 test("the hero is the name, one line and three small links, with no phone or video", async ({ page }) => {
@@ -98,8 +165,14 @@ test("each project: its line, one phone with its loop, why, tech, one decision, 
     expect(await article.locator("dt").allTextContents()).toEqual(["Why I built it", "Built with", "Key decision", "Numbers"]);
     await expect(article.getByText(app.why)).toBeVisible();
     await expect(article.locator(".spec-tech")).toHaveText(app.builtWith.join(" · "));
-    await expect(article.getByText(app.decision.title, { exact: true })).toBeVisible();
-    await expect(article.locator(".spec-numbers li")).toHaveCount(2);
+    // The decision's title runs in to its paragraph (no label stacked on a title).
+    await expect(article.locator("dd strong")).toHaveText(`${app.decision.title}.`);
+    await expect(article.locator("dd").filter({ has: page.locator("strong") })).toContainText(app.decision.body);
+    // The numbers: exactly the sourced floors and their labels.
+    expect(await article.locator(".spec-numbers li").allTextContents()).toEqual(
+      NUMBERS[slug].map(([stat, label]) => `${site.fmt(stat)} ${label}`),
+    );
+    await expect(article.locator("figcaption")).toHaveText(app.video.caption);
     // The links, stacked, the same order everywhere, each with a distinct name.
     const names = await article.locator(".project-links .text-link").evaluateAll((ls) => ls.map((l) => l.textContent?.trim()));
     expect(names).toEqual([`Open ${name}`, "Demo video", "Read the case study", "Code on GitHub"]);
@@ -177,7 +250,7 @@ test("About is the bio with no photo yet; Contact has the email, Copy, GitHub an
   await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
 });
 
-test("Reduce Motion: pressing play on a project's phone loads and plays its video", async ({ browser }) => {
+test("Reduce Motion: pressing play on a project's phone loads its video", async ({ browser }) => {
   const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/", { waitUntil: "networkidle" });

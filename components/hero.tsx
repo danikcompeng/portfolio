@@ -9,7 +9,7 @@ export function Hero() {
       <h1 id="hero-title" className="t-display">
         {hero.name}
       </h1>
-      <p className="t-lead mt-5 max-w-[36rem] text-ink-muted">{hero.line}</p>
+      <p className="t-lead mt-5 max-w-[36rem]">{hero.line}</p>
       <ul className="hero-links" aria-label="Elsewhere">
         <li>
           <OutLink href={links.github}>GitHub</OutLink>
