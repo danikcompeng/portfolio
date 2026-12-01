@@ -1,6 +1,6 @@
 ---
 name: Dani Kainikkara
-description: A neutral near-black stage where each product brings its own colour, and one real phone carries the proof.
+description: A dark, quiet instrument panel for three live apps. Each app brings its own colour as light behind its phone.
 colors:
   bg: "light-dark(oklch(0.985 0.002 260), oklch(0.16 0.004 260))"
   bg-raised: "light-dark(oklch(1 0 0), oklch(0.2 0.005 260))"
@@ -9,15 +9,19 @@ colors:
   ink-muted: "light-dark(oklch(0.44 0.008 260), oklch(0.76 0.008 260))"
   line: "light-dark(oklch(0.2 0.01 260 / 0.11), oklch(1 0 0 / 0.09))"
   line-strong: "light-dark(oklch(0.2 0.01 260 / 0.22), oklch(1 0 0 / 0.18))"
+  dot: "light-dark(oklch(0.2 0.01 260 / 0.07), oklch(1 0 0 / 0.075))"
   shadow-color: "light-dark(oklch(0.25 0.02 260 / 0.2), oklch(0 0 0 / 0.55))"
-  bw-field: "light-dark(oklch(0.948 0.03 128), oklch(0.215 0.028 135))"
   bw-accent: "light-dark(oklch(0.44 0.09 130), oklch(0.7593 0.1016 136.4))"
+  bw-glow: "light-dark(oklch(0.85 0.09 130 / 0.42), oklch(0.7 0.13 136 / 0.42))"
+  bw-field: "light-dark(oklch(0.948 0.03 128), oklch(0.215 0.028 135))"
   bw-line: "light-dark(oklch(0.44 0.09 130 / 0.24), oklch(0.76 0.1 136 / 0.2))"
-  as-field: "light-dark(oklch(0.952 0.026 55), oklch(0.215 0.03 45))"
   as-accent: "light-dark(oklch(0.5 0.15 42), oklch(0.75 0.15 48))"
+  as-glow: "light-dark(oklch(0.86 0.08 50 / 0.4), oklch(0.68 0.15 45 / 0.27))"
+  as-field: "light-dark(oklch(0.952 0.026 55), oklch(0.215 0.03 45))"
   as-line: "light-dark(oklch(0.5 0.15 42 / 0.24), oklch(0.75 0.15 48 / 0.2))"
-  or-field: "light-dark(oklch(0.952 0.02 265), oklch(0.205 0.032 268))"
   or-accent: "light-dark(oklch(0.49 0.2 264), oklch(0.75 0.13 268))"
+  or-glow: "light-dark(oklch(0.85 0.07 265 / 0.45), oklch(0.66 0.16 268 / 0.44))"
+  or-field: "light-dark(oklch(0.952 0.02 265), oklch(0.205 0.032 268))"
   or-line: "light-dark(oklch(0.49 0.2 264 / 0.22), oklch(0.75 0.13 268 / 0.2))"
   phone-body: "oklch(0.14 0.004 260)"
   phone-edge: "oklch(0.32 0.006 260)"
@@ -55,63 +59,51 @@ typography:
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.6
-  caption:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 400
-    lineHeight: 1.6
-  button:
+  link:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 550
     lineHeight: 1
-  data:
+  label:
     fontFamily: "Geist Mono, ui-monospace, monospace"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0em"
     fontFeature: "\"tnum\" 1"
+  tech:
+    fontFamily: "Geist Mono, ui-monospace, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.75
 rounded:
-  tag: "6px"
+  focus: "6px"
   r-2: "14px"
   pill: "999px"
 spacing:
   nav-height: "56px"
   gutter: "clamp(20px, 5vw, 80px)"
-  content-max: "1280px"
-  section-block: "clamp(96px, 12vw, 160px)"
-  tile-pad: "clamp(22px, 3vw, 40px)"
-  grid-gap: "20px"
+  max-width: "1280px"
+  section-block: "clamp(64px, 7vw, 96px)"
+  project-block: "clamp(48px, 7vw, 96px)"
+  spec-row: "16px"
 components:
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.bg}"
-    typography: "{typography.button}"
+    typography: "{typography.link}"
     rounded: "{rounded.r-2}"
     padding: "0 20px"
     height: "48px"
-  button-primary-hover:
-    backgroundColor: "light-dark(oklch(0.3 0.006 260), oklch(0.88 0.003 260))"
   button-secondary:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
-    typography: "{typography.button}"
+    typography: "{typography.link}"
     rounded: "{rounded.r-2}"
     padding: "0 20px"
     height: "48px"
   button-secondary-hover:
     backgroundColor: "{colors.line}"
-  text-link:
-    textColor: "{colors.ink}"
-    typography: "{typography.button}"
-    height: "44px"
-  text-link-bitewise:
-    textColor: "{colors.bw-accent}"
-  text-link-ascend:
-    textColor: "{colors.as-accent}"
-  text-link-orbit:
-    textColor: "{colors.or-accent}"
   media-button:
     backgroundColor: "{colors.bg-raised}"
     textColor: "{colors.ink}"
@@ -119,198 +111,163 @@ components:
     size: "44px"
   media-button-hover:
     backgroundColor: "{colors.bg-sunk}"
-  icon-button:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink-muted}"
-    rounded: "{rounded.pill}"
-    size: "44px"
-  icon-button-hover:
-    backgroundColor: "{colors.line}"
+  text-link:
     textColor: "{colors.ink}"
+    typography: "{typography.link}"
+    height: "44px"
+  spec-label:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
   nav:
     backgroundColor: "{colors.bg}"
-    height: "{spacing.nav-height}"
-  nav-link:
     textColor: "{colors.ink-muted}"
     typography: "{typography.body-small}"
-    padding: "0 10px"
-    height: "44px"
-  nav-link-hover:
-    textColor: "{colors.ink}"
-  tile:
-    backgroundColor: "{colors.bg-raised}"
-    textColor: "{colors.ink}"
-    padding: "{spacing.tile-pad}"
-  tile-bitewise:
-    backgroundColor: "{colors.bw-field}"
-  tile-ascend:
-    backgroundColor: "{colors.as-field}"
-  tile-orbit:
-    backgroundColor: "{colors.or-field}"
-  phone:
-    backgroundColor: "{colors.phone-body}"
+    height: "{spacing.nav-height}"
 ---
 
 # Design System: Dani Kainikkara
 
 ## Overview
 
-**Creative North Star: "The Neutral Stage"**
+**Creative North Star: "The Instrument Panel"**
 
-The page is a launch stage with the house lights down. A near-black floor (light mode: an off-white one with near-black ink) carries no colour of its own. Colour walks on with each product, as that product's own field, hairline and link colour, lifted from its own design tokens. The hero objects are three real phones, one per app, each playing its app: flat CSS devices with a true bezel, tilted back in perspective, equal in size and order (round 10: no app is the main one).
+The page is a dark, quiet stage for three real apps. It has no colour of its own: a near-black ground (light: a cool off-white) with a fine dot grid, hairlines for every division, and Geist set large and tight for names. Colour shows up only where an app is: each app's accent lights its own links and numbers, and a soft pool of its colour sits behind its phone. The phone, playing the app's own loop, is the one object with depth.
 
-Density is generous and editorial: large tight Geist headings, long measure-capped leads in a muted ink, and numbers set in Geist Mono as data rather than decoration. Surfaces are flat and separated by tone and alpha hairlines; the phone is the only thing that casts a shadow. Motion is short and soft (one ease-out curve, 160 to 560 ms), comes from scroll and press, and disappears under Reduce Motion. Dark is the first theme; light is a full counterpart, and both resolve from one `light-dark()` token each.
+The page reads like a spec sheet. Each app gets the same anatomy (name, one line, a phone, then a list of labelled rows: why, built with, key decision, numbers, then links), so none of the three is the main one. Labels, tech lines, numbers and captions are Geist Mono at a small size; everything a person reads as prose is Geist. Density is low: wide section padding, long hairlines and empty dark ground do the separating, never boxes.
 
-The system refuses the template portfolio (name, skills list, a grid of cards that show no real product) and the SaaS split hero with a badge row.
+Dark is the default (with and without JavaScript); light is a toggle at the same cleanness, not an afterthought. Every colour is one token holding both themes.
 
 **Key Characteristics:**
-- Neutral stage, hue 260 at near-zero chroma; no site accent.
-- Product colour only as a field, line and accent scoped to that product (Bitewise matcha, Ascend persimmon, Orbit blue).
-- Geist set large and tight at weight 600; Geist Mono only for data, tabular.
-- Flat, tonal layering with alpha hairlines; one lifted object, the phone.
-- Concentric corners: an outer radius is the inner radius plus the padding between them.
-- In-house 1.5-stroke line icons on a 24-unit grid.
-- Nothing unsupplied ships: a missing photo or file hides its slot until it exists.
+- Neutral stage; colour belongs to the products, never to the page.
+- A 1 px dot grid at 24 px pitch under everything, painted with the body.
+- Hairlines (1 px) divide sections, projects, spec rows and skill groups.
+- One flat CSS phone per app, the only shadowed object on the page.
+- Geist Mono for data and labels only; sentence case everywhere, no uppercase tracking.
+- Motion is short and eased out; every movement has a Reduce Motion fallback.
 
 ## Colors
 
-A cool, almost colourless neutral stage, with three borrowed product palettes that appear only inside their own product.
+A cool, nearly achromatic neutral ramp (hue 260, chroma under 0.01) plus three borrowed product palettes, each confined to its own app.
 
 ### Primary
-- **Stage Ink** (`ink`): the one action colour. Text, the solid primary button, the focus ring, form accent and caret. The site's strongest mark is ink on the page colour, never a hue.
+There is no page accent. The primary action colour is **Ink** itself: the primary button is ink on page colour.
+
+### Secondary (product colours, scoped)
+- **Matcha** (`bw-accent`): Bitewise's links and numbers, on its section and its case study tile. Taken from the Bitewise app's own system.
+- **Persimmon** (`as-accent`): Ascend's links and numbers. From the Ascend app.
+- **Cobalt** (`or-accent`): Orbit's links and numbers. From the Orbit app.
+- **Glows** (`bw-glow`, `as-glow`, `or-glow`): each accent as translucent light, used only as the radial pool behind that app's phone.
+- **Fields and lines** (`*-field`, `*-line`): a faint tint of each accent, used only as the fill and border of a case study's header tile.
 
 ### Neutral
-- **Night Stage / Paper Stage** (`bg`): the page floor; the near-black base in dark, off-white in light.
-- **Raised Step** (`bg-raised`): one step lighter (pure white in light mode). Neutral tiles and media buttons.
-- **Sunk Step** (`bg-sunk`): one step deeper. Media-button hover.
-- **Muted Ink** (`ink-muted`): sublines, leads, labels, captions, nav links at rest. Holds 4.5:1 on every surface, product fields included.
-- **Hairline** (`line`) and **Strong Hairline** (`line-strong`): alpha borders that tint whatever they sit on. `line` divides sections and backs hover fills; `line-strong` outlines secondary buttons and media buttons.
-- **Shadow Tint** (`shadow-color`): used only in the phone's cast shadow.
-- **Phone Body** (`phone-body`) and **Phone Edge** (`phone-edge`): fixed dark values, the same in both themes, because the device is a dark object like the real thing.
-
-### Product Fields (borrowed, never the site's own)
-- **Matcha Field / Matcha** (`bw-field`, `bw-accent`, `bw-line`): Bitewise, from meal-cost-tracker's DESIGN.md. The Bitewise tile and its links only.
-- **Persimmon Field / Persimmon** (`as-field`, `as-accent`, `as-line`): Ascend, from habit-tracker's DESIGN.md. The Ascend tile and its links only.
-- **Orbit Field / Orbit Blue** (`or-field`, `or-accent`, `or-line`): Orbit, from network-crm's globals. The Orbit tile and its links only.
+- **Stage** (`bg`): the page ground in both themes; also the text on the primary button.
+- **Raised / Sunk** (`bg-raised`, `bg-sunk`): the round media buttons at rest and on hover.
+- **Ink** (`ink`): headings, prose, primary button fill, focus ring.
+- **Muted Ink** (`ink-muted`): spec labels, captions, nav links, footer, secondary prose. Holds 4.5:1 on every surface in both themes.
+- **Hairline / Strong Hairline** (`line`, `line-strong`): spec rows and skill groups use the light one; section and project dividers and button borders the strong one.
+- **Dot** (`dot`): the ground's grid dots only.
+- **Phone Body / Edge** (`phone-body`, `phone-edge`): the phone is a dark object in both themes, like the real thing.
 
 ### Named Rules
-**The Borrowed Colour Rule.** The site owns no accent. Colour enters only as a product's field, line and accent, taken from that product's own tokens and scoped to that product's tile. A project without its own palette gets a neutral `bg-raised` tile.
+**The Borrowed Colour Rule.** The page owns no hue. An accent appears only inside its own app's section or case study, set by a scope class (`--accent`, `--glow`), never globally.
 
-**The Ink Action Rule.** The primary action is solid ink on the page colour. Inside a product tile, links take that product's accent through `--accent`; everywhere else they are ink.
-
-**The One Line Per Token Rule.** Every theme-dependent colour is a single `light-dark(<light>, <dark>)` declaration resolved by `color-scheme`. No dark-mode override blocks. `lib/palette.test.ts` reads these lines and checks every text colour on every surface at 4.5:1, so keep each token on one line in that shape.
+**The One-Line Token Rule.** Every theme colour is one `light-dark(<light>, <dark>)` declaration on one line in `app/globals.css`. `lib/palette.test.ts` parses that block and checks ink, muted ink and each accent at 4.5:1 on every surface they sit on, in both themes. A new text colour or surface joins that test.
 
 ## Typography
 
-**Display Font:** Geist (with ui-sans-serif, system-ui, sans-serif)
+**Display Font:** Geist (with ui-sans-serif, system-ui)
 **Body Font:** Geist
-**Label/Mono Font:** Geist Mono (with ui-monospace, monospace)
+**Label/Mono Font:** Geist Mono (with ui-monospace)
 
-**Character:** One family doing two jobs: Geist at 600 with tracking that tightens as size grows reads as a confident product headline, and Geist Mono at a small size says "this is a measured fact". Binding by brand commitment (CLAUDE.md).
+**Character:** A tight, heavy grotesque for names and section titles against a plain monospace for anything that is data. The contrast is the instrument-panel voice: big human names, small machine readouts.
 
 ### Hierarchy
-- **Display** (600, 44 to 88 px fluid, 0.98): the hero h1 only, capped near 16ch.
-- **Headline / Section** (600, 36 to 60 px fluid, 1.02): every section h2 (Work, About, Say hello).
-- **Title** (600, 24 to 32 px fluid, 1.1): tile names and the case study's section heads.
-- **Lead** (400, 17 to 20 px fluid, 1.55): sublines and tile one-liners. Measure-capped at 30 to 44rem.
-- **Body** (400, 17 px, 1.6): running text and about facts.
-- **Reading** (400, 17 px, 1.65, in full ink, 38rem measure): the case study's prose (`.cs-prose`); its inline links take 500 and a 35% underline, their arrow kept with the last word.
-- **Body Small** (400, 15 px): nav links, decision bodies, fact labels, figure captions. Small headings at this size (decision titles) take 600 and -0.01em.
-- **Caption** (400, 14 px): footer and footnotes.
-- **Button** (550, 16 px, 1): buttons and text links.
-- **Data** (Geist Mono 400, 13 px, 1.5, tabular figures): counts, the case study's phone caption, tile metadata. A count beside its label is set at 15 px, weight 500, in full ink, with the label in muted body-small.
+- **Display** (600, clamp 2.75 to 5.5rem, 0.98, -0.038em): the name in the hero, once per page.
+- **Section** (600, clamp 2.25 to 3.75rem, 1.02, -0.032em): each app's name, Skills, About, Contact, and the case study title.
+- **Title** (600, clamp 1.5 to 2rem, 1.1, -0.024em): case study section headings.
+- **Lead** (400, clamp 1.0625 to 1.25rem, 1.55): the line under the name and under each app's name, the About bio; max 34 to 40rem.
+- **Body** (400, 1.0625rem, 1.6): spec values and case study prose (1.65 there, 38rem column).
+- **Body small** (400, 0.9375rem): nav links and the numbers' labels on case study tiles; the footer runs at 0.875rem.
+- **Label** (Geist Mono 400, 0.8125rem, 1.5, tabular numerals): spec labels, skill group labels, video captions, figure captions.
+- **Tech** (Geist Mono 400, 0.875rem, 1.75): the "Built with" line, items joined by a middle dot.
 
 ### Named Rules
-**The Mono Means Data Rule.** Geist Mono appears only where the content is data: numbers, metadata, recorded-on captions. Always tabular. Never for prose or the heading levels.
+**The Mono Is Data Rule.** Geist Mono is for labels, tech stacks, numbers and captions. Never for headings or prose, and never uppercase or letter-spaced.
 
-**The Tightening Scale Rule.** All three heading steps are weight 600, and tracking tightens as size grows (-0.024em at title to -0.038em at display), with line height falling toward 1.
+**The Balanced Heading Rule.** Headings use `text-wrap: balance`; paragraphs and list items use `pretty`.
 
 ## Layout
 
-One centred column, `content-max` wide with a fluid `gutter` on each side. Sections breathe on `section-block` padding top and bottom. The nav is a 56 px sticky bar.
+One centred column, max 1280 px, with fluid gutters (`clamp(20px, 5vw, 80px)`). A sticky 56 px nav sits on top; its translucent, blurred ground fades in over the first 32 px of scroll.
 
-The hero is the text (h1, subline, one button), then the three phones in Work's order, each with its caption (the app's name in ink, what the loop shows in muted body-small) and a pause button below it. Below 1100 px they are a full-bleed row that snaps phone by phone (each `min(64vw, 300px)`), the next phone peeking in; from 1100 px they take Work's three columns at 280 px, so each phone stands over its tile. A loop loads only once its phone is mostly inside the row.
+The hero is text only: name, line, three small links. Below it the three apps run as full sections, each separated by a strong hairline and padded clamp(48 to 96px). Below 1100 px each app stacks (head, phone, spec list). From 1100 px it becomes two columns, text beside a 340 px phone, and the phone alternates sides from one app to the next. The glow layer is full-bleed (`#work` clips overflow) so it fades out at the window's edge, not the content's.
 
-Work is three tiles of the same size from 1100 px (three columns, 20 px gap), sharing six subgrid rows so names, lines, facts, decisions, links and phones line up; one column below. Each tile ends in a phone cropped by its bottom edge, showing a theme-matched still of a screen the hero loop doesn't feature. **Demo video** opens a native modal dialog: a dimmed backdrop, the tour in a phone as tall as the window allows, a 44 px close button top right; Esc or a click outside closes it and focus returns to the button. About is 4 + 8 columns when the headshot exists (photo last on narrow screens), one column until then; it closes on a hairline and a large email link.
+The spec list puts its mono label above the value on phones and beside it (9.5rem label column, 24 px gap) from 640 px. Skills is a grid of six hairline-topped groups: one column, two from 640 px, three from 1100 px. Later sections (Skills, About, Contact) carry a hairline drawn inside the gutters and clamp(64 to 96px) block padding.
 
-The case study (`/work/bitewise`) opens on a full-width product tile (title, mono facts, links, the phone), then one 38rem reading column of h2-at-title sections. At 1024 px and up the column starts inside the tile's padding, in line with the h1, and a phone screen sits in the second column beside the section it illustrates (the swap, beside the ranking and the two sections after it), up to 340 px wide and never wider than that column, with a mono caption; below 1024 px it follows its section's text.
+Case studies: a filled product tile as the header, then one reading column (38rem); from 1024 px a phone figure sits beside the hardest decision, and the reading column aligns with the tile's inner padding.
 
-Breakpoints in use: 640 px (About facts in two columns), 768 px (wide nav links), 1024 px (case study columns), 1100 px (three tiles, three hero phones). Everything works at 390 px wide; the body clips horizontal overflow.
+Breakpoints actually used: 640, 768 (dialog close button), 1024 (case study), 1100 px (projects, skills). Works from 360 px; every target is at least 44 px.
 
 ## Elevation & Depth
 
-Flat by default. Depth comes from tonal steps (`bg-sunk` below the page, `bg-raised` and product fields above it) and alpha hairlines that tint whatever they cross. The phone is the one lifted object, and its depth is physical: an inner edge ring, a faint top highlight, a dark-mode outer ring, a tight contact shadow and a long soft cast shadow. The nav gains a translucent blurred ground (78% page colour, 14 px blur) only once the page scrolls, driven by the scroll timeline where supported.
+Flat. Depth comes from three things: the dot grid on the ground, the coloured glow pools behind each phone, and the phone itself. Surfaces never lift on hover.
 
 ### Shadow Vocabulary
-- **Phone body** (`box-shadow: inset 0 0 0 1px var(--phone-edge), inset 0 1px 0 1px oklch(1 0 0 / 0.06), 0 0 0 1px light-dark(oklch(0 0 0 / 0), oklch(1 0 0 / 0.08)), 0 2px 4px -1px var(--shadow-color), 0 32px 64px -24px var(--shadow-color)`): the phone, everywhere it appears.
+- **Phone** (`box-shadow: inset 0 0 0 1px var(--phone-edge), inset 0 1px 0 1px oklch(1 0 0 / 0.06), 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 0.08)), 0 2px 4px -1px var(--shadow-color), 0 32px 64px -24px var(--shadow-color)`): an inner edge and highlight, a dark-theme outline, a contact shadow and a long soft drop.
+- **Glow** (`radial-gradient(closest-side, var(--glow), transparent)` at 300% of the phone's width, z-index -1): light falling behind the phone, not a shadow; it steps out (opacity 0) while a Demo video is open.
 
 ### Named Rules
-**The One Lifted Object Rule.** Only the phone casts a shadow. Tiles, buttons and the nav stay flat and separate by tone and hairline.
+**The One Object Rule.** On the page the phone is the only shadowed object. Cards, tiles, buttons and the nav are flat; they separate with hairlines and tone. (The one other shadow is the dialog's Play button, shown only when autoplay is refused, over the video.)
 
 ## Shapes
 
-Soft, concentric corners. The working radius is 14 px (`r-2`): buttons, photos, the skip link, and the inner media radius that tiles are built around. Small marks take 6 px (`tag`: the focus ring); round controls are full pills. The phone's corners derive from its width (screen radius 12.8% of width, bezel 3.2%). Borders are 1 px solid hairlines. Icons are drawn in-house on a 24-unit grid, 1.5 stroke, round caps and joins.
+Gently rounded, concentric. Buttons and the headshot frame use 14 px (`r-2`); round controls are full pills (44 px media buttons, the theme toggle); focus rings take 6 px. Nested corners are derived, never picked: the phone's outer radius is its screen radius (12.8% of its width) plus its bezel (3.2%), and a case study tile's radius is 14 px plus its padding. The phone's screen keeps a 393:852 aspect ratio and is sized by one variable, `--phone-w`.
 
-The token scale also declares 8, 22 and 30 px (`--r-1`, `--r-3`, `--r-4`); no built surface uses them yet.
-
-**The Concentric Corner Rule.** An outer radius equals the inner radius plus the space between them: tile radius = 14 px + tile padding; phone radius = screen radius + bezel.
+**The Concentric Rule.** An outer corner equals the inner corner plus the space between them. Size the object, never the radius by hand.
 
 ## Components
 
 ### Buttons
-Solid, quiet and finger-sized.
-- **Shape:** gently rounded (14 px), 48 px tall, 20 px side padding, 8 px icon gap, weight 550.
-- **Primary:** solid ink with page-coloured text; hover steps one notch toward the middle grey.
-- **Secondary:** transparent with a 1 px `line-strong` outline and ink text; hover fills with `line`. Used for "Try Bitewise" (with the up-right arrow) and "Copy email" (copy and check icons).
-- **Press:** every pressable scales to 0.97 over 160 ms on the ease-out curve; colours transition over 240 ms. No scale under Reduce Motion.
-- **Focus:** a 2 px ink outline, 3 px offset, 6 px radius, on every focusable element.
+Quiet and solid; rare on the page, where text links do most of the work.
+- **Shape:** gently rounded (14 px), 48 px tall, 0 20px padding, Geist 550 at 1rem.
+- **Primary:** ink fill, page-colour text; hover steps one notch toward mid-grey. Used on the 404 page.
+- **Secondary:** transparent with a strong hairline border; hover fills with the hairline tone. Used for "Copy email".
+- **Press:** every control scales to 0.97 on press (160 ms, ease-out), none under Reduce Motion.
 
-### Text Links
-Underlined at 35% of the text colour, solid on hover, weight 550, 44 px tall, with the in-house up-right arrow when they open a new tab. In a product tile they take that product's accent; elsewhere they are ink.
+### Text links
+The page's main action style: Geist 550, underlined with a 35% current-colour line that goes solid on hover, 44 px tall, an up-right arrow when it opens a new tab. Inside an app's section the link takes that app's accent; elsewhere it is ink. Each app stacks four: Open, Demo video, Read the case study, Code on GitHub.
 
-### Media and Icon Buttons
-44 px circles. The media (pause/play) button sits on `bg-raised` with a `line-strong` ring and sinks to `bg-sunk` on hover; it accompanies every autoplaying video. The theme toggle is borderless muted ink that gains a `line` fill and full ink on hover.
+### Media buttons
+Round 44 px pills on the raised surface with a strong hairline border: the loop's pause/play and the dialog's close. Their two icons swap with a 160 ms blur crossfade. The dialog's Play button is the same control at 64 px on dark glass.
+
+### Spec list
+A definition list on hairlines: Geist Mono muted label, value in body. The key decision runs its bold title into the sentence; numbers are mono 500 tabular figures in the app's accent, each followed by a plain label.
 
 ### Navigation
-A 56 px sticky bar: the name at 15 px weight 600 on the left, body-small muted links on the right that turn ink on hover, then the theme toggle. Resume appears from 768 px once it exists, and is repeated in the footer. A translucent blurred ground fades in over the first 32 px of scroll.
+The name at left (600, 0.9375rem); Work, Skills, About in muted ink at 0.9375rem, ink on hover; a round theme toggle. Resume appears on wide screens once its PDF exists. Ground is transparent at the top and frosts in (78% page colour, 14 px blur, hairline) as the page scrolls.
 
-### Product Tiles
-- **Corner Style:** concentric (14 px + padding).
-- **Background:** the product's field (`bw-field`, `as-field`, `or-field`), or `bg-raised` for a project with no palette.
-- **Border:** 1 px of the product's line, or `line`.
-- **Internal Padding:** `tile-pad`, fluid 22 to 40 px.
-- **Content:** title, lead one-liner, mono facts, a decision, links (Demo video among them), then the cropped still. On hover or focus of a link inside, the still rises 2 px.
+### Phone (signature)
+A flat CSS phone holding the app's theme-matched loop (stacked layers that crossfade over 420 ms), a mono caption and a pause button below it, the app's glow behind it. 300 px max on phones, 340 px from 1100 px. Videos pause under Reduce Motion.
 
-### The Phone (signature)
-A flat CSS device sized by one variable, `--phone-w`: a dark body with a real bezel, concentric corners and the one shadow stack, around a 393 x 852 screen. Screens are stacked layers that cross-fade over 420 ms; theme-paired screenshots show only the current theme's copy. The three hero phones hold the same gentle fixed tilt (rotateY -10deg, rotateX 6deg); under Reduce Motion they are flat. Tile and case-study phones are flat.
+### Demo video dialog (signature)
+A full-viewport modal: the phone grows out of the playing tile phone from its current frame and shrinks back into it on close (a fade when that phone is off screen). The backdrop is a white frost in light and a dim in dark, both with a 6 px blur; the caption is a dark mono pill. The page behind locks without a sideways jump.
 
-### Missing material
-Anything still to be supplied (a headshot, the resume) is switched off by a flag in `content/site.ts` and leaves no trace on the page; `scripts/check-built-html.mjs` fails the build if a "[" ever reaches visible text. Never filled with invented material.
-
-### Motion moments (round 12)
-- **Demo video** grows out of the tile's phone (transform, plus a clip matching the tile's crop) and shrinks back into it, 240 ms ease-out both ways, showing the tile's own picture while it moves; the page behind dims (lighter in light mode) and blurs 6 px.
-- **Icon swaps** (theme toggle, hero pause/play) blur-crossfade in 160 ms.
-- **The headline** wipes in once on load behind a soft gradient mask, 400 ms.
-All of them are instant or absent under Reduce Motion.
-
-### Reveal
-Content that starts below the fold fades in from 0.97 scale over 560 ms once, with up to a few 60 to 80 ms staggers. Nothing visible at load is hidden; under Reduce Motion nothing is hidden.
+### Case study tile
+The header of each case study: the app's field tint, its line colour as a 1 px border, concentric corners, clamp(22 to 40px) padding, holding the title, numbers, links and a phone.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** give every new colour one `light-dark()` line in `:root` and add its text pairs to `lib/palette.test.ts` at 4.5:1 (3:1 for non-text marks).
-- **Do** bring a new project's colour from its own tokens as a `-field`, `-accent` and `-line` triple, and scope it to that project's tile.
-- **Do** set every count in Geist Mono with tabular figures, in full ink beside a muted label.
-- **Do** build radii concentrically: outer = inner + padding.
-- **Do** keep every target at least 44 px and pair every autoplaying video with a pause button.
-- **Do** route all motion through `--ease-out` and the four durations (160, 240, 420, 560 ms), and drop transforms under Reduce Motion.
-- **Do** hide missing material behind its flag until the real file exists.
+- **Do** keep every colour a one-line `light-dark()` token and add any new text/surface pair to `lib/palette.test.ts`.
+- **Do** scope an app's accent with its class (`project-bw`, `tile-as`, ...) so links and numbers inherit `--accent`.
+- **Do** separate with 1 px hairlines (`line` for rows, `line-strong` for sections) and empty ground.
+- **Do** set labels, stacks, numbers and captions in Geist Mono at 0.8125 to 0.875rem, sentence case.
+- **Do** size phones only through `--phone-w` and derive nested radii (inner + gap).
+- **Do** give every motion a Reduce Motion path and every target 44 px.
 
 ### Don't:
-- **Don't** introduce a site accent or tint the stage; the products are the only colour.
-- **Don't** use a product's colour outside its own tile.
-- **Don't** cast a shadow from anything but the phone.
-- **Don't** set prose or the display, section, step or title levels in Geist Mono; the only mono headings are agent names, which are identifiers.
-- **Don't** use icon fonts or third-party icon sets; draw icons on the 24-unit, 1.5-stroke grid.
-- **Don't** fall back to a grid of same-size project cards or a split hero with a badge row.
+- **Don't** give the page its own accent or tint the stage; colour comes only from the three apps.
+- **Don't** put a shadow on anything on the page but the phone: no card, tile, button or nav shadows.
+- **Don't** box content in cards on the home page; the apps are sections on hairlines, all with the same anatomy.
+- **Don't** set headings or prose in mono, or use uppercase letter-spaced labels.
+- **Don't** show an accent outside its own app's section or case study.

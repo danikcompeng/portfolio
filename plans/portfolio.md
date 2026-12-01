@@ -864,6 +864,54 @@ as dark at 390 and 1440; otherwise the toggle goes and that is logged here.
 4. DESIGN.md and CLAUDE.md updated to the new page → commit "Docs: the overhauled page".
 5. Push, confirm live, send the screenshots.
 
+### Round 18: as built (2026-12-01)
+
+Commits: `44a5c66` (structure), `06e8f77` (the look and review fixes), then docs.
+- **Decided while building:**
+  - **Light theme stays.** The design-critic found every section as clean as dark (the light Demo video backdrop was the exception, now a white frost), so the toggle stays. Dark is the default with or without JS; a stored light choice wins.
+  - **Work's h2 is for screen readers only.** The three apps' names carry the page, and a large "Work" heading pushed Bitewise below the first screen.
+  - **The Demo video grows from the loop's current frame** (drawn to a canvas at half size), not its poster. At 390 the links sit below the phone, so pressing Demo video scrolls the phone off screen and the dialog fades in place. That's intended, and tested.
+  - **No entrance reveals or headline wipe on the home page.** The motion is the loops, the Demo video's grow and the blur crossfade on the toggle and pause buttons.
+  - **Skills keeps C# and Unity:** Dani listed them and the career notes back them. This supersedes round 2's note, which removed the racing game, not the skill.
+  - **"Code on GitHub for <App>"** as the accessible name, so the visible words come first, as with the other two links.
+  - **Focus order follows the DOM:** name, line, phone (pause), spec, links. From 1100 px a right-side phone makes Tab cross the page once; accepted.
+  - **The theme-color tag stays dark from the server.** The theme toggle sets it after hydration: React 19 re-inserted a second, dark tag when the head script changed it before hydration.
+  - **"The quickest way to reach me is email."** is carried over from the earlier Contact (rounds 1 to 17), not new copy.
+- **Logic-checker** (plan): ready after fixes. Done:
+  - the grow from the current frame;
+  - the light-theme tests set their theme;
+  - a dark-by-default test;
+  - the Bitewise why scoped to "None of the apps I tried" (Dani);
+  - the bio wording (Dani: both hardware and software, no change of major);
+  - Unity and C# logged;
+  - nav fits at 360 (tested);
+  - accent-on-bg contrast pairs;
+  - no-JS dark;
+  - the CLS test ignores input;
+  - the dead row gating removed.
+- **Code-reviewer:** ship after fixes. Done:
+  - the home link preview printed the name twice; it now shows the line under the name, with an alt that matches the image, and is tested;
+  - the frame-capture test compares pixels with the paused frame and the poster;
+  - the capture is encoded at half size;
+  - the theme colours live in one module;
+  - a duplicate theme-color tag found and fixed;
+  - stale comments fixed;
+  - new tests: the outline, the numbers, the captions, the first screen.
+- **Design-critic:** ship after fixes. Done:
+  - balanced, section-scale glows;
+  - the light Demo video frost;
+  - even rhythm below Work;
+  - 340 px phones from 1100;
+  - spec lines to the column edge;
+  - stronger section dividers;
+  - a quieter light dot grid;
+  - the hero line in full ink;
+  - wider Skills gaps;
+  - Skills in the footer.
+  Open, Dani's call: the case study pages keep their filled tile header and their own link labels ("Try the live demo", "Full tour video"), built "exactly like /work/bitewise" earlier today. The design-critic saw one Bitewise loop frame that reads as a double exposure in a still (a low-confidence finding); not investigated this round: the loop file is unchanged since round 14.
+- **Impeccable finish review:** fix (two material fixes: the hidden glows, a label stacked on the decision title), both applied. Verdict pass: both resolved, no material regressions, **ship** (for the two scored fixes, not a fresh full review). Its remaining notes, not owed this round: the grow motion is unreviewed by the motion reviewer; Skills, About and Contact carry no depth device; a headless capture shows the scrollbar gutter as a bare strip at the right edge (real scrollbars cover it).
+- **Checks:** 61 unit tests; 96 Playwright checks on the home page, case studies and videos (plus 16 screenshot runs); bracket check on 8 pages; `impeccable detect`: 7 advisory colour notes only (the new DESIGN.md covers them). Screenshots in `docs/screenshots/round-18`.
+
 ## Reviews
 
 ### Plan review, logic-checker (2026-11-25)
