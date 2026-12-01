@@ -7,7 +7,7 @@ related_targets: []
 
 # Surface: home page (`/`), round 18 overhaul
 
-Mode: **Persuade**. The visitor (a recruiter or engineering lead for software, computer or design engineering internships, arriving from a resume, LinkedIn or a message) should see within seconds who Dani is and the three live apps, open one or its case study, and leave with an obvious way to get in touch.
+Mode: **Persuade**. The visitor (a recruiter or engineering lead for software, computer, hardware or design engineering internships, arriving from a resume, LinkedIn or a message) should see within seconds who Dani is and the three live apps, open one or its case study, and leave with an obvious way to get in touch.
 
 - Action: open an app, watch its Demo video, read its case study, see the code; the close is the email.
 - Proof: three live apps, each with its own loop, why it exists, what it's built with, one sourced decision and two dated numbers.
