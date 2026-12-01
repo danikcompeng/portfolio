@@ -54,7 +54,7 @@ export const headshotSrc = "/media/headshot.jpg";
 export const hero = {
   title: "From idea to live app, end to end.",
   subline:
-    "I'm Dani Kainikkara, a Computer Engineering student at Toronto Metropolitan University. I\u00a0design, build and test every part myself, with AI as a daily tool.",
+    "I'm Dani Kainikkara, a Computer Engineering student at Toronto Metropolitan University. I\u00a0design, build and test every app myself, with AI as a daily tool.",
   primary: { label: "See the work", href: "#work" },
 };
 
@@ -201,8 +201,6 @@ export const about = {
   body: "I'm a first-year Computer Engineering student at Toronto Metropolitan University. Lately I've built a meal tracker, a habit tracker and a CRM for my internship search.",
   facts: [
     { label: "Studying", value: "Computer Engineering, Toronto Metropolitan University (expected 2030)" },
-    { label: "Club", value: "Toronto Humanoid Robotics Club, team member" },
-    { label: "Music", value: "Guitar, RCM Level 5, after 8 years" },
   ],
   photoAlt: "Dani Kainikkara",
 };

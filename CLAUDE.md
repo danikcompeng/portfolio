@@ -26,8 +26,8 @@ canvas; the sections below follow it.
    case study. No budget tracker. Anything I still have to supply
    (photos, resume) stays hidden behind a flag in content/site.ts; no
    [BRACKETS] in production.
-4. About: TMU Computer Engineering, Toronto Humanoid Robotics Club,
-   guitar. Engineering work and school only. Resume PDF, GitHub
+4. About: TMU Computer Engineering (the club and guitar lines were
+   dropped on 2026-12-01). Engineering work and school only. Resume PDF, GitHub
    (danikcompeng), LinkedIn, email. No phone number.
 5. Case study page /work/bitewise (live).
 

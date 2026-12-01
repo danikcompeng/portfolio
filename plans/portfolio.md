@@ -240,8 +240,8 @@ the page as it stands (three-phone hero since round 10, motion since round 12).
 - One column until the headshot exists; then two columns at ≥ 1024 px, photo (4:5) left.
 - Text: "I'm a first-year Computer Engineering student at Toronto Metropolitan University.
   Lately I've built a meal tracker, a habit tracker and a CRM for my internship search."
-- Facts: TMU Computer Engineering (expected 2030); Toronto Humanoid Robotics Club, team
-  member; guitar, RCM Level 5 after 8 years.
+- Facts: TMU Computer Engineering (expected 2030). (The club and guitar lines were dropped
+  in round 16.)
 - Contact, the page's close: "Say hello" + the email as a large mailto link with a "Copy"
   button (announces "Email copied" in a live region), GitHub, LinkedIn, Resume once it exists.
 - Footer: "© 2026 Dani Kainikkara · Built with Next.js and Claude Code".
@@ -681,6 +681,21 @@ Ascend's and Orbit's refusals stay paused on their start with native controls; t
 study's header phone per theme; a unit test that every media PNG carries its origin and the
 Today file is the details-open capture. 54 unit tests, 73 Playwright checks, bracket check;
 screenshots in `docs/screenshots/round-15`.
+
+## Round 16: stacked stats and links; copy edits (2026-12-01)
+
+Dani's brief (in chat):
+1. **Hero subline** now says "I design, build and test every app myself" (was "every part").
+2. **About facts** drop Music (Guitar, RCM Level 5) and Club (Toronto Humanoid Robotics Club);
+   Studying is the only fact left. CLAUDE.md section 4 and the About spec above updated to match.
+3. **Tile stats** one per row (number + label) on all three tiles at every width: `Facts` takes
+   `stacked` for the tiles; the case study header keeps its wrapping row.
+4. **Tile links** one per row, same order everywhere (Open [app], Demo video, then Read the case
+   study on Bitewise); each is 44 px tall, so the rows are evenly spaced with no gap. The subgrid
+   keeps the tiles equal height and the phones level.
+No test asserted the old wording. New smoke test at 390 and 1440: stats and links one per row,
+left-aligned, evenly spaced, phones level at 1440. 54 unit tests, 75 Playwright checks, bracket
+check; screenshots in `docs/screenshots/round-16`.
 
 ## Reviews
 

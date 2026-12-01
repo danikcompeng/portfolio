@@ -33,10 +33,11 @@ export function OutLink({
   );
 }
 
-/** Numbers as data: the floor in mono, the label in text. Sources live in content/site.ts. */
-export function Facts({ items }: { items: { stat: Stat; label: string }[] }) {
+/** Numbers as data: the floor in mono, the label in text. Sources live in content/site.ts.
+ *  `stacked`: one stat per row at every width (the Work tiles); otherwise they wrap in a row. */
+export function Facts({ items, stacked = false }: { items: { stat: Stat; label: string }[]; stacked?: boolean }) {
   return (
-    <ul className="mt-6 flex flex-wrap content-start gap-x-6 gap-y-2">
+    <ul className={`mt-6 flex content-start ${stacked ? "flex-col gap-y-2" : "flex-wrap gap-x-6 gap-y-2"}`}>
       {items.map(({ stat, label }) => (
         <li key={label} className="flex items-baseline gap-2 text-[0.9375rem] text-ink-muted">
           <span className="t-data text-[0.9375rem] font-medium text-ink">{fmt(stat)}</span>
@@ -71,6 +72,9 @@ function Decision({ title, body }: { title: string; body: string }) {
 // Three tiles of the same size and layout (plans/portfolio.md, round 10). From 1100 px they
 // sit side by side and share their rows (subgrid), so headings, facts, decisions, links and
 // phones line up across all three.
+// The links: one per row, in the same order on every tile; each is 44 px tall, so the rows
+// are evenly spaced without a gap.
+const tileLinksClass = "mt-4 flex flex-col items-start";
 const tileClass = "tile flex flex-col min-[1100px]:row-span-6 min-[1100px]:grid min-[1100px]:grid-rows-subgrid min-[1100px]:gap-y-0";
 
 export function Work() {
@@ -93,6 +97,7 @@ export function Work() {
             <p className="t-lead mt-3 text-balance">{bitewise.tileLine}</p>
           </div>
           <Facts
+            stacked
             items={[
               { stat: bitewise.stats.unitTests, label: "unit tests" },
               { stat: bitewise.stats.e2eTests, label: "end-to-end tests" },
@@ -102,7 +107,7 @@ export function Work() {
           <div className="mt-6">
             <Decision {...bitewise.decision} />
           </div>
-          <div className="mt-4 flex flex-wrap content-start items-start gap-x-5">
+          <div className={tileLinksClass}>
             <OutLink href={links.bitewise}>Open Bitewise</OutLink>
             <DemoVideo name={bitewise.name} demo={demos.bitewise} />
             {/* Bitewise's case study (Dani's call: the one extra link, round 11). */}
@@ -125,6 +130,7 @@ export function Work() {
             <p className="mt-2 text-[0.9375rem] text-ink-muted">{ascend.detail}</p>
           </div>
           <Facts
+            stacked
             items={[
               { stat: ascend.stats.unitTests, label: "unit and database tests" },
               { stat: ascend.stats.browserTests, label: "browser tests" },
@@ -134,7 +140,7 @@ export function Work() {
           <div className="mt-6">
             <Decision {...ascend.decision} />
           </div>
-          <div className="mt-4 flex flex-wrap content-start items-start gap-x-5">
+          <div className={tileLinksClass}>
             <OutLink href={links.ascend}>Open Ascend</OutLink>
             <DemoVideo name={ascend.name} demo={demos.ascend} />
           </div>
@@ -150,6 +156,7 @@ export function Work() {
             <p className="t-lead mt-3 text-balance">{orbit.oneLiner}</p>
           </div>
           <Facts
+            stacked
             items={[
               { stat: orbit.stats.unitTests, label: "unit tests" },
               { stat: orbit.stats.findings, label: "review findings" },
@@ -158,7 +165,7 @@ export function Work() {
           <div className="mt-6">
             <Decision {...orbit.decision} />
           </div>
-          <div className="mt-4 flex flex-wrap content-start items-start gap-x-5">
+          <div className={tileLinksClass}>
             <OutLink href={links.orbit}>Open Orbit</OutLink>
             <DemoVideo name={orbit.name} demo={demos.orbit} />
           </div>

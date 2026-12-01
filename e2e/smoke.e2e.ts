@@ -103,6 +103,31 @@ for (const [label, opts] of [
   ["390", PHONE],
   ["1440", DESKTOP],
 ] as const) {
+  test(`every tile stacks its stats and its links one per row, evenly spaced, phones level (${label})`, async ({ browser }) => {
+    const ctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const phoneTops: number[] = [];
+    for (const { title } of APPS) {
+      const article = page.locator(`article:has(${title})`);
+      for (const selector of ["ul li", ".text-link"]) {
+        const boxes = await article
+          .locator(selector)
+          .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+        expect(boxes.length, `${title} ${selector}`).toBeGreaterThan(1);
+        const steps = boxes.slice(1).map((b, i) => b.top - boxes[i].top);
+        for (const [i, b] of boxes.entries()) {
+          expect(Math.abs(b.left - boxes[0].left), `${title} ${selector} left`).toBeLessThan(1);
+          if (i > 0) expect(b.top, `${title} ${selector} below`).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 0.5);
+        }
+        for (const s of steps) expect(Math.abs(s - steps[0]), `${title} ${selector} spacing`).toBeLessThan(1);
+      }
+      phoneTops.push((await article.locator(".screen-crop .phone").boundingBox())!.y);
+    }
+    if (label === "1440") for (const t of phoneTops) expect(Math.abs(t - phoneTops[0])).toBeLessThan(1);
+    await ctx.close();
+  });
+
   test(`each tile's still is a full-size phone, and the tile's links stay inside it (${label})`, async ({ browser }) => {
     const ctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });
     const page = await ctx.newPage();
