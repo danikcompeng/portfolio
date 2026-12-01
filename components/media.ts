@@ -1,7 +1,5 @@
 // Static imports give next/image the real sizes. Provenance is embedded in each file and
 // listed in public/media/SOURCES.md.
-import ascendClimbDark from "@/public/media/ascend-climb-dark.png";
-import ascendClimbLight from "@/public/media/ascend-climb-light.png";
 import ascendSummitDark from "@/public/media/ascend-summit-dark.png";
 import ascendSummitLight from "@/public/media/ascend-summit-light.png";
 import ascendTodayDark from "@/public/media/ascend-today-dark.png";
@@ -10,8 +8,6 @@ import ascendPosterDark from "@/public/media/ascend-loop-poster-dark.png";
 import ascendPosterLight from "@/public/media/ascend-loop-poster-light.png";
 import loopPosterDark from "@/public/media/bitewise-loop-poster-dark.png";
 import loopPosterLight from "@/public/media/bitewise-loop-poster-light.png";
-import costDark from "@/public/media/bitewise-cost-dark.png";
-import costLight from "@/public/media/bitewise-cost-light.png";
 import demoPosterDark from "@/public/media/bitewise-demo-poster-dark.png";
 import demoPosterLight from "@/public/media/bitewise-demo-poster-light.png";
 import swapSheetDark from "@/public/media/bitewise-swap-sheet-dark.png";
@@ -22,8 +18,6 @@ import orbitTodayDark from "@/public/media/orbit-today-dark.png";
 import orbitTodayLight from "@/public/media/orbit-today-light.png";
 import orbitMap3dDark from "@/public/media/orbit-map3d-dark.png";
 import orbitMap3dLight from "@/public/media/orbit-map3d-light.png";
-import orbitPersonDark from "@/public/media/orbit-person-dark.png";
-import orbitPersonLight from "@/public/media/orbit-person-light.png";
 import orbitPosterDark from "@/public/media/orbit-loop-poster-dark.png";
 import orbitPosterLight from "@/public/media/orbit-loop-poster-light.png";
 
@@ -67,13 +61,6 @@ export const orbitLoop: Loop = {
   start: 10,
   loopFrom: 0,
 };
-
-/** Each tile's still: a screen its hero loop doesn't feature. */
-export const stills = {
-  bitewise: { dark: costDark, light: costLight },
-  ascend: { dark: ascendClimbDark, light: ascendClimbLight },
-  orbit: { dark: orbitPersonDark, light: orbitPersonLight },
-} as const;
 
 export type Demo = {
   sources: { dark: string; light: string };

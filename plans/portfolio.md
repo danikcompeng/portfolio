@@ -735,6 +735,131 @@ entry; Low: two alts, the New zone wording, two absolutes, SOURCES.md) and desig
 (Medium: a clipped zone chip and two screens repeating the tiles; Low: long h1s, heading
 breaks, captions): all fixed as above.
 
+## Round 18: the overhaul, projects first (2026-12-01, plan)
+
+Dani's brief (in chat): a complete overhaul of the home page. Keep the content that is sourced
+and true; change the structure and the look. Projects first, one visual per project, fewer
+phones; a grouped Skills section, a real About bio, Contact; dark and techy but minimal and
+clean. Asked and answered: the bio says "interested in both hardware and software" and does
+not mention a change of major (the round 2 rule stands).
+
+### Structure (top to bottom)
+
+1. **Nav**: name; Work, Skills, About; theme toggle. Must fit at 390 (test: no sideways
+   overflow). Resume link stays behind `flags.resumePdf`.
+2. **Hero** (`#top`): h1 is the name, "Dani Kainikkara"; one line, Dani's words: "Computer
+   Engineering student at Toronto Metropolitan University. I design, build and test apps end
+   to end."; small links: GitHub, LinkedIn, email (mailto). No phones, no button. Compact, so
+   the first project starts inside the first viewport at 1440 x 900 and its name is visible.
+3. **Work** (`#work`, h2 "Work"): one `<article>` per app, Bitewise, Ascend, Orbit, the same
+   anatomy for all three (none is the main one):
+   - h3 the app's name; the one line it's for (the existing `tileLine` / `oneLiner`).
+   - A spec list (`<dl>`, mono labels, hairline between rows): **Why I built it** (Dani's
+     drafts, his voice), **Built with** (one mono line, below), **Key decision** (the
+     existing sourced decision: title + one paragraph), **Numbers** (at most two, below).
+   - Links stacked, the same order on all three: Open [app] · Demo video · Read the case
+     study · Code on GitHub. Names stay distinct for screen readers ("Demo video of Orbit",
+     "Read the case study of Orbit", "Code on GitHub" with "Orbit code on GitHub" as its name).
+   - ONE visual: the app's demo loop in a single phone (the existing loops, posters and pause
+     button; the caption in mono). Three phones on the page instead of six. The Demo video
+     dialog grows out of this phone, as it grew out of the tile's still.
+   - From 1100 px: text and phone side by side, the phone alternating sides (Bitewise right,
+     Ascend left, Orbit right) so the three read as a sequence, not a grid. Below: one column,
+     the phone after the name and line (the work leads on a phone too).
+   - A soft glow in the app's accent behind its phone; hairlines between the three.
+4. **Skills** (`#skills`, h2 "Skills"): six groups, a mono label and the items as plain text;
+   no logos, bars or chips. 3 columns from 1100 px, 2 from 640, 1 below.
+5. **About** (`#about`, h2 "About"): 3 to 5 sentences (draft below); the headshot spot stays
+   behind `flags.headshot`.
+6. **Contact** (`#contact`, its own section, h2 "Contact"): the email as a large mailto link
+   with Copy, GitHub, LinkedIn; the resume link stays off (`flags.resumePdf`).
+7. **Footer** as now (Work, About, Back to top).
+
+Removed: the three-phone hero and its swipe row (`VideoRow`), the tiles and their stills
+(`bitewise-cost-*`, `ascend-climb-*`, `orbit-person-*` deleted from public/media and
+SOURCES.md), "See the work", the reveal-on-scroll entrances on the home page, the hero tilt.
+Case study pages keep their layout (they use `.tile` for the header).
+
+### Content (every line sourced; new lines in Dani's words or from the repos)
+
+- Why I built it: Dani's three drafts, verbatim.
+- Built with (checked in each repo's package.json and code, 2026-12-01):
+  - Bitewise: `Next.js · TypeScript · Supabase · Tailwind CSS · WebAssembly barcode scanning (ZXing)`
+    (meal-cost-tracker: `barcode-detector` + `zxing-wasm`, lib/barcode-reader.ts).
+  - Ascend: `Next.js · TypeScript · Supabase · canvas pixel art · SQL functions for streaks and altitude`
+    (habit-tracker components/climb/scene-canvas.tsx; README "Streaks are derived ... A SQL
+    function counts them", `habit_altitude()` in supabase/migrations).
+  - Orbit: `Next.js · TypeScript · Supabase · three.js 3D map` (network-crm package.json `three`).
+- Numbers, two each, the existing Stats with their sources: Bitewise 900+ unit tests, 40+ code
+  reviews; Ascend 600+ unit and database tests, 260+ review findings; Orbit 600+ unit tests,
+  230+ review findings.
+- Code on GitHub: `bitewiseCode`, `ascendCode`, `orbitCode` (all public, 200).
+- Skills (Dani's list; every item backed by `~/Documents/career-context-prompt.md` "Skills I
+  can honestly claim" or a repo): Languages: TypeScript, JavaScript, SQL, Python, C/C++, Java,
+  C#, HTML, CSS. Frameworks & libraries: React, Next.js, Tailwind CSS, three.js (network-crm).
+  Databases & cloud: PostgreSQL / Supabase, Vercel. Testing: Vitest, Playwright (all three
+  repos). Hardware: ESP32, Arduino, Raspberry Pi. Tools: Git / GitHub, VS Code, Claude Code,
+  MATLAB, SolidWorks, Unity. Nothing dropped: all are backed.
+- About (draft, Dani to confirm wording): "I'm a first-year Computer Engineering student at
+  Toronto Metropolitan University (expected 2030). I'm interested in both hardware and
+  software: next to these apps I've worked with ESP32 and Arduino microcontrollers and a
+  Raspberry Pi. I like building tools I actually use, and taking them from an idea to a live
+  app that's tested and reviewed. I'm looking for software, computer or design engineering
+  internships." (Hardware: career notes "Hardware: ESP32, Arduino Uno, Raspberry Pi, firmware";
+  no project named, since the Spotify display was removed in round 2 for lack of proof.)
+- Page title and description, and the root link preview: the name and the hero line (no
+  longer "From idea to live app, end to end").
+
+### Look (the world, pinned by the brief)
+
+Dark by default: with no stored choice the page is dark (was: the system setting); the toggle
+stays and is remembered. The light theme stays only if the design-critic finds it as clean
+as dark at 390 and 1440; otherwise the toggle goes and that is logged here.
+- Ground: the near-black stage, given depth by a very fine dot grid (1 px dots, 24 px pitch,
+  ink at about 6% in dark, 7% in light), fading out towards the page edges with a mask; a
+  static background (no `fixed`, no repaint on scroll).
+- Each app's section: a soft radial glow in its accent behind its phone (large, low alpha,
+  no hard edge), hairlines between sections and between spec rows.
+- Type: Geist for headings and body (h1 the name at display size, h2 section titles, h3 the
+  app names); Geist Mono for the spec labels, the Built with lines, the numbers and the
+  video captions (data and labels, not decoration).
+- Accents: Bitewise green, Ascend persimmon, Orbit cobalt, from the existing tokens, used for
+  each app's links, glow and its numbers' marks; the site itself owns no accent.
+- No kicker above headings, no section numbers, no cards, no gradient text (craft floor).
+- Motion kept where it fits: the Demo video's grow-from-the-phone and the blur crossfade on
+  the theme toggle and the pause buttons. Reduce Motion: videos stay on their posters, no
+  grow, no crossfade. No entrance animations on the home page.
+- Fast first load: the Bitewise poster is the only priority image; the loops load when near
+  the viewport and play only while on screen (the existing play rule); Ascend's and Orbit's
+  no longer wait for Bitewise's (they are far apart now).
+
+### Tests
+
+- Smoke: main's sections are exactly top, work, skills, about, contact; the hero is the name,
+  the line and three links, with no phone or video; each project has one phone with its loop
+  (alt and caption), its line, Why I built it, Built with, one decision, at most two numbers,
+  and the four links in order with distinct names; Skills has the six groups and their items;
+  About has the bio and no photo; Contact has the email, Copy, GitHub and LinkedIn and no
+  resume; every same-page anchor lands; no sideways overflow at 390.
+- No layout shift: cumulative layout shift under 0.02 on load and a full scroll, at 390 and
+  1440 (a PerformanceObserver in the page).
+- Video: the play rule per project loop (plays in view, pauses off screen and under a dialog,
+  Reduce Motion stays on the poster until play is pressed); the Demo video opens from each
+  project's phone and closes back into it.
+- Case studies: each project's "Read the case study" opens its page; Back to the work returns
+  to #work. Bracket check on every built page. axe at 390 and 1440, light and dark.
+- Screenshots at 390 and 1440, light and dark (`docs/screenshots/round-18`).
+
+### Order of work and commits
+
+1. Plan (this) → logic-checker.
+2. Content (`content/site.ts`) and the new sections, old ones removed → tests → commit
+   "Overhaul: projects first, skills, about, contact".
+3. Look (ground, glows, type) → screenshots → design-critic and code-reviewer → fixes →
+   Impeccable finish review → commit "Overhaul: the look".
+4. DESIGN.md and CLAUDE.md updated to the new page → commit "Docs: the overhauled page".
+5. Push, confirm live, send the screenshots.
+
 ## Reviews
 
 ### Plan review, logic-checker (2026-11-25)

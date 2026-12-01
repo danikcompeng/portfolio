@@ -15,17 +15,20 @@ async function playing(page: Page, sel: string) {
 
 const time = (page: Page, sel: string) => page.evaluate((s) => document.querySelector<HTMLVideoElement>(s)!.currentTime, sel);
 
-// The hero's three loops (round 10): from the poster frame, pausable, looping past any login.
-const HERO = [
-  { name: "Bitewise", n: 1, start: 3.2, loopFrom: 3.2 },
-  { name: "Ascend", n: 2, start: 1, loopFrom: 0 },
-  { name: "Orbit", n: 3, start: 10, loopFrom: 0 },
+// The three loops, one per project (round 18; the hero's in rounds 10 to 17): from the poster
+// frame, pausable, looping past any login.
+const LOOPS = [
+  { name: "Bitewise", slug: "bitewise", start: 3.2, loopFrom: 3.2 },
+  { name: "Ascend", slug: "ascend", start: 1, loopFrom: 0 },
+  { name: "Orbit", slug: "orbit", start: 10, loopFrom: 0 },
 ];
+const loop = (slug: string) => `#${slug} video`;
 
-for (const { name, n, start, loopFrom } of HERO) {
-  const sel = `#top li:nth-child(${n}) video`;
+for (const { name, slug, start, loopFrom } of LOOPS) {
+  const sel = loop(slug);
+  const onScreen = (page: Page) => page.locator(`#${slug} .project-media .phone`).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
 
-  test(`${name}: the hero loop plays from its poster frame, pauses, and loops back to its start`, async ({ page }) => {
+  test(`${name}: its loop plays from its poster frame, pauses, and loops back to its start`, async ({ page }) => {
     // Record where the first playback starts, whenever it happens: a slow machine could
     // otherwise see Orbit (4 s from 10 s) already wrapped to 0 (code-reviewer, round 9).
     await page.addInitScript((s) => {
@@ -39,6 +42,7 @@ for (const { name, n, start, loopFrom } of HERO) {
       );
     }, sel);
     await page.goto("/");
+    await onScreen(page);
     await expect.poll(() => playing(page, sel), { timeout: 15_000 }).toBe(true);
     const t0 = await page.evaluate(() => (window as unknown as { __t0?: number }).__t0 ?? -1);
     expect(t0).toBeGreaterThanOrEqual(start - 0.1);
@@ -51,7 +55,7 @@ for (const { name, n, start, loopFrom } of HERO) {
     // A manual pause survives scrolling away and back.
     await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
     await page.waitForTimeout(300);
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await onScreen(page);
     await page.waitForTimeout(600);
     expect(await playing(page, sel)).toBe(false);
     await button.click();
@@ -75,15 +79,15 @@ for (const { name, n, start, loopFrom } of HERO) {
   });
 }
 
-test("the hero loops stop when scrolled out of view", async ({ page }) => {
+test("a loop stops when scrolled out of view", async ({ page }) => {
   await page.goto("/");
-  await expect.poll(() => playing(page, "#top li:nth-child(3) video"), { timeout: 15_000 }).toBe(true);
-  await page.locator("#about").scrollIntoViewIfNeeded();
-  for (const n of [1, 2, 3]) await expect.poll(() => playing(page, `#top li:nth-child(${n}) video`)).toBe(false);
+  await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await expect.poll(() => playing(page, loop("bitewise"))).toBe(false);
 });
 
 test("a theme switch swaps the file and keeps the position", async ({ page }) => {
-  const sel = "#top li:nth-child(1) video";
+  const sel = loop("bitewise");
   await page.goto("/");
   await expect.poll(() => playing(page, sel), { timeout: 15_000 }).toBe(true);
   await page.waitForTimeout(2500);
@@ -97,46 +101,20 @@ test("a theme switch swaps the file and keeps the position", async ({ page }) =>
   expect(Math.abs((await time(page, sel)) - before.t)).toBeLessThan(2.5);
 });
 
-test("turning on Reduce Motion mid-visit stops and releases the hero loops", async ({ page }) => {
+test("turning on Reduce Motion mid-visit stops and releases the loops", async ({ page }) => {
   await page.goto("/");
-  await expect.poll(() => playing(page, "#top li:nth-child(1) video"), { timeout: 15_000 }).toBe(true);
+  await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const n of [1, 2, 3]) {
-    const sel = `#top li:nth-child(${n}) video`;
+  for (const slug of ["bitewise", "ascend", "orbit"]) {
+    const sel = loop(slug);
     await expect.poll(() => playing(page, sel)).toBe(false);
     await expect.poll(() => page.evaluate((s) => document.querySelector(s)!.getAttribute("src"), sel)).toBeNull();
   }
 });
 
-test("at 1440 the side loops load only after Bitewise's has started, with no layout shift", async ({ page }) => {
-  const events: string[] = [];
-  await page.exposeFunction("__log", (e: string) => events.push(e));
-  await page.addInitScript(() => {
-    const log = (window as unknown as { __log: (e: string) => void }).__log;
-    document.addEventListener("playing", (e) => {
-      const src = (e.target as HTMLVideoElement).getAttribute("src") ?? "";
-      if (src.includes("bitewise-loop")) log("bitewise playing");
-    }, true);
-    new PerformanceObserver((l) => {
-      for (const e of l.getEntries() as (PerformanceEntry & { value: number })[]) if (e.value > 0) log(`shift ${e.value}`);
-    }).observe({ type: "layout-shift", buffered: true });
-  });
-  page.on("request", (r) => {
-    const m = r.url().match(/\/(ascend|orbit|bitewise)-loop-/);
-    if (m) events.push(`request ${m[1]}`);
-  });
-  await page.goto("/");
-  await expect.poll(() => Promise.all([1, 2, 3].map((n) => playing(page, `#top li:nth-child(${n}) video`))), { timeout: 20_000 }).toEqual([true, true, true]);
-  const first = (e: string) => events.indexOf(e);
-  expect(first("request bitewise")).toBeGreaterThanOrEqual(0);
-  expect(first("request ascend")).toBeGreaterThan(first("bitewise playing"));
-  expect(first("request orbit")).toBeGreaterThan(first("bitewise playing"));
-  expect(events.filter((e) => e.startsWith("shift"))).toEqual([]);
-});
-
 // Each loop's poster is the very frame playback starts on, so nothing jumps when the video
 // takes over (round 13: re-made whenever a recording changes).
-test("every hero poster matches its loop's start frame", async ({ page }) => {
+test("every loop's poster matches its start frame", async ({ page }) => {
   await page.goto("/");
   // `control`: a frame the bar must reject. Bitewise's Today holds still from 3.0 to 5.0 s, so
   // any frame there would pass (and wouldn't jump either); one early in the rings' fill must
@@ -224,51 +202,33 @@ test("each Demo video tour starts past its login, on a settled screen", async ({
   }
 });
 
-// The side loops never wait forever for Bitewise's (logic-checker, round 11).
-const sideSrc = (page: Page) => page.evaluate(() => document.querySelector("#top li:nth-child(2) video")!.getAttribute("src"));
-const leadSrc = (page: Page) => page.evaluate(() => document.querySelector("#top li:nth-child(1) video")!.getAttribute("src"));
-
-test("pressing Bitewise's button before its loop has started lets the side loops load at once", async ({ page }) => {
-  await page.route(/bitewise-loop-/, () => {}); // held back: it can't start
+// Round 18: the tour grows out of what the phone shows; with the loop playing, that is the
+// loop's current frame, not its poster (logic-checker, round 18).
+test("the Demo video grows from the loop's current frame, not its poster", async ({ page }) => {
   await page.goto("/");
-  await expect.poll(() => leadSrc(page)).toMatch(/bitewise-loop/);
-  await page.waitForTimeout(500); // hydrated, timer still far off
-  expect(await sideSrc(page)).toBeNull();
-  await page.getByRole("button", { name: "Pause the Bitewise video" }).click();
-  await expect.poll(() => sideSrc(page), { timeout: 3_000 }).toMatch(/ascend-loop/);
-});
-
-test("a Bitewise loop that fails to load lets the side loops load at once", async ({ page }) => {
-  await page.route(/bitewise-loop-/, (r) => r.abort());
-  await page.goto("/");
-  await expect.poll(() => sideSrc(page), { timeout: 3_000 }).toMatch(/ascend-loop/);
-});
-
-test("a Bitewise loop that stalls lets the side loops load after about 5 s", async ({ page }) => {
-  await page.route(/bitewise-loop-/, () => {});
-  await page.goto("/");
-  await expect.poll(() => leadSrc(page)).toMatch(/bitewise-loop/);
-  await page.waitForTimeout(3_500);
-  expect(await sideSrc(page)).toBeNull();
-  await expect.poll(() => sideSrc(page), { timeout: 4_000 }).toMatch(/ascend-loop/);
-});
-
-test("the hero loops pause behind an open Demo video and play again after it closes", async ({ page }) => {
-  await page.goto("/");
-  const loops = () => Promise.all([1, 2, 3].map((n) => playing(page, `#top li:nth-child(${n}) video`)));
-  await expect.poll(loops, { timeout: 15_000 }).toEqual([true, true, true]);
-  // Opened without scrolling, so the loops stay on screen: only the dialog can pause them.
-  await page.getByRole("button", { name: "Demo video of Ascend" }).evaluate((b: HTMLElement) => b.click());
-  await expect(page.getByRole("dialog", { name: "Ascend demo video" })).toBeVisible();
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  await expect.poll(loops, { timeout: 15_000 }).toEqual([false, false, false]);
+  await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
+  await page.waitForTimeout(1500);
+  await page.getByRole("button", { name: "Demo video of Bitewise" }).evaluate((b: HTMLElement) => b.click());
+  const still = await page.locator("dialog[open] .demo-still").getAttribute("src");
+  expect(still).toMatch(/^data:image\/jpeg;base64,/);
   await page.keyboard.press("Escape");
-  // The phone shrinks back first (240 ms), then the dialog closes and the loops resume.
-  await expect(page.getByRole("dialog", { name: "Ascend demo video" })).toBeHidden();
-  await expect.poll(loops, { timeout: 15_000 }).toEqual([true, true, true]);
+  await expect(page.getByRole("dialog", { name: "Bitewise demo video" })).toBeHidden();
 });
 
-// Demo video (round 10): each tile's tour opens in a dialog, plays there, and closes.
+test("a loop pauses behind an open Demo video and plays again after it closes", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
+  // Opened without scrolling, so the loop stays on screen: only the dialog can pause it.
+  await page.getByRole("button", { name: "Demo video of Bitewise" }).evaluate((b: HTMLElement) => b.click());
+  await expect(page.getByRole("dialog", { name: "Bitewise demo video" })).toBeVisible();
+  await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(false);
+  await page.keyboard.press("Escape");
+  // The phone shrinks back first (240 ms), then the dialog closes and the loop resumes.
+  await expect(page.getByRole("dialog", { name: "Bitewise demo video" })).toBeHidden();
+  await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
+});
+
+// Demo video (round 10): each project's tour opens in a dialog, plays there, and closes.
 // Round 11: each starts at its first app screen (components/media.ts, read frame by frame).
 const START: Record<string, Record<"light" | "dark", number>> = {
   bitewise: { light: 2.5, dark: 2.5 },
@@ -283,6 +243,7 @@ for (const { name, slug, title } of [
   for (const theme of ["light", "dark"] as const) {
     test(`${name}: Demo video opens, plays its ${theme} tour muted with controls, and closes`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
+      await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
       const page = await ctx.newPage();
       const requested: string[] = [];
       page.on("request", (r) => {
@@ -317,7 +278,7 @@ for (const { name, slug, title } of [
       expect(await page.evaluate(() => (window as unknown as { __t0?: number }).__t0)).toBeGreaterThanOrEqual(START[slug][theme] - 0.1);
       expect([...new Set(requested)]).toEqual([`${slug}-demo-${theme}.mp4`]);
 
-      // The tile's picture gave way to the tour once its first frame was in.
+      // The phone's picture gave way to the tour once its first frame was in.
       await expect(dialog.locator(".demo-still")).toHaveAttribute("data-shown", "false");
       await dialog.getByRole("button", { name: "Close the video" }).click();
       await expect(dialog).toBeHidden();
@@ -363,6 +324,7 @@ for (const theme of ["light", "dark"] as const) {
   const how = theme === "light" ? "click" : "keyboard";
   test(`Bitewise: a refused ${theme} tour shows its settled still and a Play button (${how}), then plays from its start`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
+    await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
     const page = await ctx.newPage();
     await page.addInitScript(REFUSE_FIRST_PLAY);
     await page.goto("/", { waitUntil: "networkidle" });
@@ -464,7 +426,8 @@ for (const [name, slug, title] of [
     expect(await flag(page, "__refused")).toBe(true);
     const state = (await tourState(page))!;
     expect(state).toMatchObject({ paused: true, controls: true });
-    expect(state.time).toBeCloseTo(START[slug].light, 1);
+    // Dark by default (round 18).
+    expect(state.time).toBeCloseTo(START[slug].dark, 1);
     await expect(dialog.locator(".demo-poster, .demo-play")).toHaveCount(0);
   });
 }

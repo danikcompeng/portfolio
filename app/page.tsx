@@ -1,7 +1,8 @@
-import { About } from "@/components/about";
+import { About, Contact } from "@/components/about";
 import { Footer } from "@/components/footer";
 import { Hero } from "@/components/hero";
 import { Nav } from "@/components/nav";
+import { Skills } from "@/components/skills";
 import { Work } from "@/components/work";
 
 export default function Home() {
@@ -11,7 +12,9 @@ export default function Home() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <Work />
+        <Skills />
         <About />
+        <Contact />
       </main>
       <Footer onHome />
     </>

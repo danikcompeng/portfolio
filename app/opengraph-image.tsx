@@ -1,11 +1,11 @@
 import { hero } from "@/content/site";
 import { ogImage, ogSize, products } from "@/lib/og-image";
 
-// The link preview: the headline on the dark stage, with the three products' own colours.
-export const alt = "Dani Kainikkara: From idea to live app, end to end.";
+// The link preview: the name on the dark stage, with the three products' own colours.
+export const alt = "Dani Kainikkara: Computer Engineering student. Bitewise, Ascend and Orbit.";
 export const size = ogSize;
 export const contentType = "image/png";
 
 export default function OpengraphImage() {
-  return ogImage(hero.title, [products.bitewise, products.ascend, products.orbit]);
+  return ogImage(hero.name, [products.bitewise, products.ascend, products.orbit]);
 }

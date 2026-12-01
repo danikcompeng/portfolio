@@ -2,13 +2,13 @@
 
 /* ------------------------------------------------------------------------------------------
    Tokens. One definition per token: light-dark(<light>, <dark>), resolved by color-scheme.
-   With JS, the head script sets data-theme (stored choice, else the system setting); without
-   JS, color-scheme follows the system. lib/palette.test.ts reads this block and checks
+   With JS, the head script sets data-theme (the stored choice, else dark); without JS the
+   page is dark too (round 18: dark by default). lib/palette.test.ts reads this block and checks
    contrast, so keep each token on one line in this exact shape.
    The page is neutral; colour comes only from the products (--bw, --as, --or).
    ------------------------------------------------------------------------------------------ */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
   --bg: light-dark(oklch(0.985 0.002 260), oklch(0.16 0.004 260));
   --bg-raised: light-dark(oklch(1 0 0), oklch(0.2 0.005 260));
@@ -18,6 +18,11 @@
   --line: light-dark(oklch(0.2 0.01 260 / 0.11), oklch(1 0 0 / 0.09));
   --line-strong: light-dark(oklch(0.2 0.01 260 / 0.22), oklch(1 0 0 / 0.18));
   --shadow-color: light-dark(oklch(0.25 0.02 260 / 0.2), oklch(0 0 0 / 0.55));
+  /* The ground's dot grid, and each app's glow behind its phone (round 18). */
+  --dot: light-dark(oklch(0.2 0.01 260 / 0.1), oklch(1 0 0 / 0.075));
+  --bw-glow: light-dark(oklch(0.85 0.09 130 / 0.5), oklch(0.68 0.12 136 / 0.3));
+  --as-glow: light-dark(oklch(0.86 0.08 50 / 0.5), oklch(0.68 0.15 45 / 0.3));
+  --or-glow: light-dark(oklch(0.85 0.07 265 / 0.55), oklch(0.64 0.15 268 / 0.34));
 
   /* Bitewise: matcha, from meal-cost-tracker DESIGN.md (matcha / night-matcha). */
   --bw-field: light-dark(oklch(0.948 0.03 128), oklch(0.215 0.028 135));
@@ -39,7 +44,6 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-press: 160ms;
   --dur-ui: 240ms;
-  --dur-reveal: 560ms;
   --dur-screen: 420ms;
 
   --r-1: 8px;
@@ -145,15 +149,8 @@ blockquote {
 :root[data-theme="dark"] .only-light {
   display: none !important;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .only-light {
-    display: none !important;
-  }
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .only-dark {
-    display: none !important;
-  }
+:root:not([data-theme]) .only-light {
+  display: none !important;
 }
 /* Two icons in one cell that swap with a quick blur crossfade (round 12): the outgoing one
    blurs, shrinks and fades as the incoming one sharpens in. Instant under Reduce Motion. */
@@ -174,16 +171,9 @@ blockquote {
   filter: blur(4px);
   transform: scale(0.8);
 }
-/* The toggle's icon follows the theme without JS state (and the system setting before it). */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .icon-when-light {
-    opacity: 0;
-  }
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .icon-when-dark {
-    opacity: 0;
-  }
+/* The toggle's icon follows the theme without JS state (dark before it). */
+:root:not([data-theme]) .icon-when-light {
+  opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .icon-swap > .icon {
@@ -399,122 +389,210 @@ button.text-link {
 }
 
 /* ------------------------------------------------------------------------------------------
-   Hero: the text, then the three apps' phones (plans/portfolio.md, round 10). Below 1100 px
-   a swipeable row that snaps phone by phone, the next one peeking in; from 1100 px Work's
-   three columns, so each phone stands over its tile. Keep the widths in sync with SIZES in
-   components/hero.tsx.
+   Home page (plans/portfolio.md, round 18): projects first. The ground is the stage with a
+   very fine dot grid; each project brings its own colour as a soft glow behind its phone;
+   hairlines separate everything else. Geist Mono only for labels, tech lines, numbers and
+   captions.
    ------------------------------------------------------------------------------------------ */
-.hero {
-  padding-block: clamp(40px, 7vw, 72px) clamp(24px, 4vw, 48px);
+/* The dot grid, painted with the page (no fixed layer: nothing repaints on scroll). */
+body {
+  background-image: radial-gradient(circle at center, var(--dot) 1px, transparent 1.25px);
+  background-size: 24px 24px;
+  background-position: 12px 12px;
 }
-.hero-subline {
+/* A hairline inside the gutters, for sections that carry their own gutter padding. */
+.section {
+  padding-block: clamp(80px, 10vw, 136px);
+  background: linear-gradient(var(--line), var(--line)) top center / calc(100% - 2 * var(--gutter)) 1px no-repeat;
+}
+
+.hero {
+  padding-block: clamp(56px, 8vw, 112px) clamp(40px, 5vw, 64px);
+}
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
   margin-top: 24px;
 }
-/* From 1100 px the subline and button sit beside the headline's last line, so the phones
-   start higher and mostly fit the first screen (design-critic, round 10). */
-@media (min-width: 1100px) {
-  .hero-text {
-    display: grid;
-    grid-template-columns: auto minmax(0, 26rem);
-    justify-content: space-between;
-    align-items: end;
-    column-gap: clamp(40px, 5vw, 80px);
-  }
-  .hero-subline {
-    margin-top: 0;
-  }
+
+/* Work: one article per app, the same anatomy for all three. One column below 1100 px (name,
+   phone, details); from there text beside the phone, the phone alternating sides. */
+#work {
+  padding-bottom: clamp(24px, 4vw, 48px);
+  /* The glows may reach past the gutters; the page never scrolls sideways for them. */
+  overflow-x: clip;
 }
-.hero-phones {
-  --phone-w: min(64vw, 300px);
-  display: flex;
-  gap: 16px;
-  margin-top: 40px;
-  /* Full-bleed, so a swipe can start at the screen's edge; the gutter stays as padding. */
-  margin-inline: calc(var(--gutter) * -1);
-  padding: 24px var(--gutter) 32px;
-  scroll-padding-inline: var(--gutter);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  /* Without paint containment, Chrome's phone layout counts the scrolled-off phones in the
-     page's width (a 638 px layout viewport at 390, round 12). Swipe row only: from 1100 px
-     the row is visible overflow and the tilt's shadows must not clip. */
-  contain: paint;
+.project {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-areas: "head" "media" "body";
+  row-gap: clamp(32px, 5vw, 48px);
+  padding-block: clamp(48px, 7vw, 96px);
+  border-top: 1px solid var(--line);
 }
-.hero-phones::-webkit-scrollbar {
-  display: none;
+.project-bw {
+  --accent: var(--bw-accent);
+  --glow: var(--bw-glow);
 }
-.hero-phones > li {
-  flex: none;
-  scroll-snap-align: start;
+.project-as {
+  --accent: var(--as-accent);
+  --glow: var(--as-glow);
 }
-/* As wide as its phone, so the next phone (not a caption) peeks in. */
-.hero-phone {
+.project-or {
+  --accent: var(--or-accent);
+  --glow: var(--or-glow);
+}
+.project-head {
+  grid-area: head;
+}
+.project-body {
+  grid-area: body;
+}
+.project-media {
+  --phone-w: min(72vw, 300px);
+  grid-area: media;
+  position: relative;
+  justify-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 18px;
-  width: var(--phone-w);
+}
+/* The app's colour, as light falling behind its phone: soft, no edge, under everything. */
+.project-media::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 46%;
+  width: 190%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* Gone by 72% of its radius: soft, and faded out before the section's clip edge at 1440. */
+  background: radial-gradient(closest-side, var(--glow), transparent 72%);
+  pointer-events: none;
+}
+/* While its Demo video is open, the phone is "in" the dialog (round 12). */
+.project-media[data-away] .phone {
+  visibility: hidden;
+}
+.project-caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
 }
 @media (min-width: 1100px) {
-  .hero-phones {
-    --phone-w: 280px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-    margin-top: 32px;
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
-    contain: none;
+  .project {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "head media" "body media";
+    column-gap: clamp(56px, 7vw, 120px);
+    row-gap: 40px;
   }
-  .hero-phones > li {
-    justify-self: center;
+  .project:nth-of-type(even) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "media head" "media body";
   }
-}
-/* The same gentle tilt for all three; flat under Reduce Motion. */
-.tilt {
-  transform-style: preserve-3d;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tilt {
-    transform: perspective(1400px) rotateY(-10deg) rotateX(6deg);
+  .project-media {
+    --phone-w: 300px;
+    align-self: center;
   }
 }
 
-/* The headline reveals once on load (round 12): a soft-edged mask wipes it in left to right.
-   CSS only, so it runs once per page load and never on scroll; without mask support it's
-   simply shown. None under Reduce Motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-title {
-    /* 400 ms (--dur-ui + --dur-press) on a plain ease-out: the expo curve finished the wipe
-       before it could be seen (design-critic, round 12). */
-    animation: headline-wipe calc(var(--dur-ui) + var(--dur-press)) ease-out backwards;
+/* The spec list: mono labels, hairlines between rows; label beside value from 640 px. */
+.spec {
+  max-width: 44rem;
+  border-top: 1px solid var(--line);
+}
+.spec > div {
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.spec dt {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.spec dd {
+  margin-top: 6px;
+}
+@media (min-width: 640px) {
+  .spec > div {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .spec dt {
+    padding-top: 0.25em;
+  }
+  .spec dd {
+    margin-top: 0;
   }
 }
-/* The mask exists only while the wipe runs, so nothing (a descender) is clipped afterwards. */
-@keyframes headline-wipe {
-  from {
-    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
-    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
-    -webkit-mask-size: 250% 100%;
-    mask-size: 250% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
+.spec-tech {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+.spec-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+  color: var(--ink-muted);
+}
+.spec-number {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.project-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 20px;
+}
+
+/* Skills: six groups on hairlines; 2 columns from 640 px, 3 from 1100 px. */
+.skills {
+  display: grid;
+  column-gap: 40px;
+  margin-top: clamp(32px, 4vw, 48px);
+}
+@media (min-width: 640px) {
+  .skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  to {
-    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
-    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
-    -webkit-mask-size: 250% 100%;
-    mask-size: 250% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
+}
+@media (min-width: 1100px) {
+  .skills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+.skill-group {
+  padding-block: 18px 28px;
+  border-top: 1px solid var(--line);
+}
+.skill-label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.skill-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 10px;
 }
 
 /* ------------------------------------------------------------------------------------------
@@ -535,7 +613,7 @@ button.text-link {
 }
 
 /* ------------------------------------------------------------------------------------------
-   Work: product-tinted tiles. Concentric: tile radius = media radius + tile padding.
+   Tiles: the case studies' product-tinted header. Concentric: radius = media radius + padding.
    ------------------------------------------------------------------------------------------ */
 .tile {
   --pad: clamp(22px, 3vw, 40px);
@@ -560,35 +638,6 @@ button.text-link {
   --field: var(--or-field);
   --tile-line: var(--or-line);
   --accent: var(--or-accent);
-}
-.tile-media {
-  transition:
-    translate var(--dur-ui) var(--ease-out),
-    box-shadow var(--dur-ui) var(--ease-out);
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Not on the Demo video button's focus: focus returns there as the phone lands back. */
-  .tile:has(a:hover, a:focus-visible, button.text-link:hover) .tile-media {
-    translate: 0 -2px;
-  }
-}
-/* A phone screenshot cropped by the tile's bottom edge, as wide as the tile allows. The
-   wrapper is the size container, not the tile: containment on the tile would switch off
-   its subgrid rows. */
-.screen-crop {
-  container-type: inline-size;
-  --phone-w: min(100cqi, 280px);
-  /* Full width (no auto margins): with containment its width can't come from the phone. */
-  align-self: stretch;
-  width: 100%;
-  margin-bottom: calc(var(--pad) * -1 - 120px);
-}
-.screen-crop > .phone {
-  margin-inline: auto;
-}
-/* While its Demo video is open, the tile's phone is "in" the dialog (round 12). */
-.screen-crop[data-away] > .phone {
-  visibility: hidden;
 }
 
 
@@ -829,24 +878,3 @@ button.text-link {
   }
 }
 
-/* ------------------------------------------------------------------------------------------
-   Reveal: added by JS only to content below the fold at load, so nothing visible blinks.
-   ------------------------------------------------------------------------------------------ */
-[data-reveal="hidden"] {
-  opacity: 0;
-  transform: scale(0.97);
-}
-[data-reveal="shown"] {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--dur-reveal) var(--ease-out),
-    transform var(--dur-reveal) var(--ease-out);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}

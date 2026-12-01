@@ -1,19 +1,26 @@
-// Smoke checks for the landing page: it loads clean, links and anchors work, axe passes in
+// Smoke checks for the home page (round 18: projects first) and the case studies: it loads clean, links and anchors work, axe passes in
 // both themes, Reduce Motion is respected, the theme choice survives a reload.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContextOptions } from "@playwright/test";
 import * as site from "../content/site";
 
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 
-test("loads with one h1 and no console errors", async ({ page }) => {
+/** A context in a given theme: dark is the default whatever the system says (round 18). */
+async function themed(browser: Browser, theme: "light" | "dark", opts: BrowserContextOptions = DESKTOP) {
+  const ctx = await browser.newContext({ ...opts, colorScheme: theme });
+  await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
+  return ctx;
+}
+
+test("loads with one h1, the name, and no console errors", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("h1")).toHaveText("From idea to live app, end to end.");
+  await expect(page.locator("h1")).toHaveText(site.hero.name);
   await page.waitForTimeout(500);
   expect(errors).toEqual([]);
 });
@@ -23,9 +30,18 @@ test("external links open in a new tab safely, and none point anywhere unplanned
   const links = await page.$$eval("a[target=_blank]", (as) =>
     as.map((a) => ({ href: a.getAttribute("href"), rel: a.getAttribute("rel"), label: a.getAttribute("aria-label") })),
   );
-  // Exactly the planned destinations: the three apps, GitHub and LinkedIn.
+  // Exactly the planned destinations: the three apps, their code, GitHub and LinkedIn.
   expect([...new Set(links.map((l) => l.href))].sort()).toEqual(
-    [site.links.bitewise, site.links.ascend, site.links.orbit, site.links.github, site.links.linkedin].sort(),
+    [
+      site.links.bitewise,
+      site.links.ascend,
+      site.links.orbit,
+      site.links.bitewiseCode,
+      site.links.ascendCode,
+      site.links.orbitCode,
+      site.links.github,
+      site.links.linkedin,
+    ].sort(),
   );
   for (const l of links) {
     expect(l.href, JSON.stringify(l)).toMatch(/^https:\/\//);
@@ -35,126 +51,151 @@ test("external links open in a new tab safely, and none point anywhere unplanned
 });
 
 const APPS = [
-  { name: "Bitewise", title: "#bw-title", slug: "bitewise", app: site.bitewise },
-  { name: "Ascend", title: "#as-title", slug: "ascend", app: site.ascend },
-  { name: "Orbit", title: "#or-title", slug: "orbit", app: site.orbit },
+  { name: "Bitewise", title: "#bw-title", slug: "bitewise", app: site.bitewise, code: site.links.bitewiseCode },
+  { name: "Ascend", title: "#as-title", slug: "ascend", app: site.ascend, code: site.links.ascendCode },
+  { name: "Orbit", title: "#or-title", slug: "orbit", app: site.orbit, code: site.links.orbitCode },
 ] as const;
 
-test("the home page is the intro, the three apps and About: nothing points at a removed section", async ({ page }) => {
+test("the home page is the hero, the three apps, Skills, About and Contact; every anchor lands", async ({ page }) => {
   await page.goto("/");
-  expect(await page.$$eval("main > section", (ss) => ss.map((s) => s.id))).toEqual(["top", "work", "about"]);
-  await expect(page.locator('a[href*="#how"], #how, [data-story-step], .story-stage')).toHaveCount(0);
+  expect(await page.$$eval("main > section", (ss) => ss.map((s) => s.id))).toEqual(["top", "work", "skills", "about", "contact"]);
+  expect(await page.$$eval("#work > article", (as) => as.map((a) => a.id))).toEqual(["bitewise", "ascend", "orbit"]);
   // Every same-page anchor lands on something.
   const hashes = await page.$$eval('a[href^="#"], a[href^="/#"]', (as) => as.map((a) => a.getAttribute("href")!.split("#")[1]));
   for (const id of hashes) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
-  await expect(page.getByRole("link", { name: /Try Bitewise/ })).toHaveCount(0);
+  // Removed in round 18: the three-phone hero, the tiles, the button.
+  await expect(page.locator(".hero-phones, .tile, .screen-crop, [data-reveal]")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "See the work" })).toHaveCount(0);
 });
 
-test("each hero phone is one image with its description, named by its caption; each tile has its still", async ({ page }) => {
+test("the hero is the name, one line and three small links, with no phone or video", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator("#top");
-  for (const { name, title, app } of APPS) {
-    await expect(hero.getByRole("img", { name: app.video.alt })).toHaveCount(1);
-    await expect(hero.getByRole("figure", { name: `${name} · ${app.video.caption}` })).toHaveCount(1);
-    await expect(hero.getByRole("button", { name: `Pause the ${name} video` })).toHaveCount(1);
-    // The still: one picture per theme, the visible one only.
-    await expect(page.locator(`article:has(${title})`).getByRole("img", { name: app.still.alt })).toHaveCount(1);
-    await expect(page.locator(`article:has(${title}) video`)).toHaveCount(0);
-  }
-  for (const { name, title, slug } of APPS)
-    await expect(page.locator(`article:has(${title})`).getByRole("link", { name: `Read the case study of ${name}` })).toHaveAttribute(
-      "href",
-      `/work/${slug}`,
-    );
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText(site.hero.name);
+  await expect(hero.getByText(site.hero.line)).toBeVisible();
+  const links = await hero.getByRole("link").evaluateAll((as) => as.map((a) => [a.textContent?.trim(), a.getAttribute("href")]));
+  expect(links).toEqual([
+    ["GitHub", site.links.github],
+    ["LinkedIn", site.links.linkedin],
+    ["Email", `mailto:${site.links.email}`],
+  ]);
+  await expect(hero.locator("video, img, .phone, figure")).toHaveCount(0);
 });
 
-test("every tile has one decision and the same links, its case study last", async ({ page }) => {
+test("each project: its line, one phone with its loop, why, tech, one decision, two numbers, four links", async ({ page }) => {
   await page.goto("/");
-  for (const { name, title } of APPS) {
+  for (const { name, title, slug, app, code } of APPS) {
     const article = page.locator(`article:has(${title})`);
-    await expect(article.locator("h4")).toHaveCount(1);
-    const names = await article.locator(".text-link").evaluateAll((ls) => ls.map((l) => l.textContent?.trim()));
-    expect(names).toEqual([`Open ${name}`, "Demo video", "Read the case study"]);
+    await expect(article.getByRole("heading", { level: 3, name })).toBeVisible();
+    await expect(article.getByText(app.line)).toBeVisible();
+    // One visual: the loop in one phone, named by its description; pausable.
+    await expect(article.locator(".project-media .phone")).toHaveCount(1);
+    // The loop is the article's only video (the Demo video's exists only while it's open).
+    await expect(article.locator("video")).toHaveCount(1);
+    await expect(article.getByRole("img", { name: app.video.alt })).toHaveCount(1);
+    await expect(article.getByRole("button", { name: `Pause the ${name} video` })).toHaveCount(1);
+    // The spec rows, in order, with their content.
+    expect(await article.locator("dt").allTextContents()).toEqual(["Why I built it", "Built with", "Key decision", "Numbers"]);
+    await expect(article.getByText(app.why)).toBeVisible();
+    await expect(article.locator(".spec-tech")).toHaveText(app.builtWith.join(" · "));
+    await expect(article.getByText(app.decision.title, { exact: true })).toBeVisible();
+    await expect(article.locator(".spec-numbers li")).toHaveCount(2);
+    // The links, stacked, the same order everywhere, each with a distinct name.
+    const names = await article.locator(".project-links .text-link").evaluateAll((ls) => ls.map((l) => l.textContent?.trim()));
+    expect(names).toEqual([`Open ${name}`, "Demo video", "Read the case study", "Code on GitHub"]);
+    await expect(article.getByRole("button", { name: `Demo video of ${name}` })).toHaveCount(1);
+    await expect(article.getByRole("link", { name: `Read the case study of ${name}` })).toHaveAttribute("href", `/work/${slug}`);
+    await expect(article.getByRole("link", { name: `Code on GitHub for ${name} (opens in a new tab)` })).toHaveAttribute("href", code);
   }
-  await expect(page.getByRole("link", { name: /Code on GitHub/ })).toHaveCount(0);
-});
-
-test("the three tiles are the same size, side by side at 1440, with their link rows level", async ({ browser }) => {
-  const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
-  const page = await ctx.newPage();
-  await page.goto("/");
-  const firstLinks = await page.$$eval("#work article", (as) =>
-    as.map((a) => a.querySelector(".text-link")!.getBoundingClientRect().toJSON() as DOMRect),
-  );
-  for (const l of firstLinks) {
-    expect(Math.abs(l.top - firstLinks[0].top)).toBeLessThan(1);
-    expect(l.height).toBeLessThan(60);
-  }
-  const boxes = await page.$$eval("#work article", (as) => as.map((a) => a.getBoundingClientRect().toJSON() as DOMRect));
-  expect(boxes).toHaveLength(3);
-  for (const b of boxes) {
-    expect(Math.abs(b.width - boxes[0].width)).toBeLessThan(1);
-    expect(Math.abs(b.height - boxes[0].height)).toBeLessThan(1);
-    expect(Math.abs(b.top - boxes[0].top)).toBeLessThan(1);
-  }
-  await ctx.close();
 });
 
 for (const [label, opts] of [
   ["390", PHONE],
   ["1440", DESKTOP],
 ] as const) {
-  test(`every tile stacks its stats and its links one per row, evenly spaced, phones level (${label})`, async ({ browser }) => {
-    const ctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });
-    const page = await ctx.newPage();
-    await page.goto("/");
-    const phoneTops: number[] = [];
-    for (const { title } of APPS) {
-      const article = page.locator(`article:has(${title})`);
-      for (const selector of ["ul li", ".text-link"]) {
-        const boxes = await article
-          .locator(selector)
-          .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
-        expect(boxes.length, `${title} ${selector}`).toBeGreaterThan(1);
-        const steps = boxes.slice(1).map((b, i) => b.top - boxes[i].top);
-        for (const [i, b] of boxes.entries()) {
-          expect(Math.abs(b.left - boxes[0].left), `${title} ${selector} left`).toBeLessThan(1);
-          if (i > 0) expect(b.top, `${title} ${selector} below`).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 0.5);
-        }
-        for (const s of steps) expect(Math.abs(s - steps[0]), `${title} ${selector} spacing`).toBeLessThan(1);
-      }
-      phoneTops.push((await article.locator(".screen-crop .phone").boundingBox())!.y);
-    }
-    if (label === "1440") for (const t of phoneTops) expect(Math.abs(t - phoneTops[0])).toBeLessThan(1);
-    await ctx.close();
-  });
-
-  test(`each tile's still is a full-size phone, and the tile's links stay inside it (${label})`, async ({ browser }) => {
+  test(`every project stacks its links one per row, evenly spaced (${label})`, async ({ browser }) => {
     const ctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });
     const page = await ctx.newPage();
     await page.goto("/");
     for (const { title } of APPS) {
-      const article = page.locator(`article:has(${title})`);
-      const phone = await article.locator(".screen-crop .phone").boundingBox();
-      expect(phone!.width, title).toBeGreaterThan(200);
-      const tile = (await article.boundingBox())!;
-      for (const box of await article.locator(".text-link").evaluateAll((ls) => ls.map((l) => l.getBoundingClientRect().toJSON() as DOMRect))) {
-        expect(box.bottom, title).toBeLessThan(phone!.y);
-        expect(box.bottom, title).toBeLessThan(tile.y + tile.height);
+      const boxes = await page
+        .locator(`article:has(${title}) .project-links .text-link`)
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+      expect(boxes).toHaveLength(4);
+      const steps = boxes.slice(1).map((b, i) => b.top - boxes[i].top);
+      for (const [i, b] of boxes.entries()) {
+        expect(Math.abs(b.left - boxes[0].left), `${title} left`).toBeLessThan(1);
+        if (i > 0) expect(b.top, `${title} below`).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 0.5);
+        expect(b.height, `${title} target`).toBeGreaterThanOrEqual(44);
       }
+      for (const s of steps) expect(Math.abs(s - steps[0]), `${title} spacing`).toBeLessThan(1);
     }
     await ctx.close();
   });
 }
 
-test("Reduce Motion: pressing play on a hero phone loads and plays its video", async ({ browser }) => {
+test("at 1440 each project's text sits beside its phone, the phone alternating sides", async ({ browser }) => {
+  const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  const sides: string[] = [];
+  for (const { title } of APPS) {
+    const article = page.locator(`article:has(${title})`);
+    const phone = (await article.locator(".project-media .phone").boundingBox())!;
+    const text = (await article.locator(".project-head").boundingBox())!;
+    expect(phone.width).toBeGreaterThan(280);
+    // Side by side: they overlap vertically, not horizontally.
+    expect(phone.x + phone.width < text.x || text.x + text.width < phone.x, title).toBe(true);
+    sides.push(phone.x > text.x ? "right" : "left");
+  }
+  expect(sides).toEqual(["right", "left", "right"]);
+  await ctx.close();
+});
+
+test("Skills: the six groups and their items, as plain text", async ({ page }) => {
+  await page.goto("/");
+  const skills = page.locator("#skills");
+  await expect(skills.getByRole("heading", { level: 2, name: "Skills" })).toBeVisible();
+  const groups = await skills.locator(".skill-group").evaluateAll((gs) =>
+    gs.map((g) => ({ group: g.querySelector("h3")!.textContent, items: [...g.querySelectorAll("li")].map((l) => l.textContent) })),
+  );
+  expect(groups).toEqual(site.skills);
+  await expect(skills.locator("img, svg, progress, meter")).toHaveCount(0);
+});
+
+test("About is the bio with no photo yet; Contact has the email, Copy, GitHub and LinkedIn and no resume", async ({ page }) => {
+  await page.goto("/");
+  const about = page.locator("#about");
+  for (const sentence of site.about.bio) await expect(about.getByText(sentence)).toBeVisible();
+  await expect(about.locator("img")).toHaveCount(0);
+  const contact = page.locator("#contact");
+  await expect(contact.getByRole("heading", { level: 2, name: "Contact" })).toBeVisible();
+  await expect(contact.getByRole("link", { name: site.links.email })).toHaveAttribute("href", `mailto:${site.links.email}`);
+  await expect(contact.getByRole("button", { name: /Copy/ })).toBeVisible();
+  await expect(contact.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", site.links.github);
+  await expect(contact.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", site.links.linkedin);
+  await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
+});
+
+test("Reduce Motion: pressing play on a project's phone loads and plays its video", async ({ browser }) => {
   const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/", { waitUntil: "networkidle" });
-  const video = page.locator("#top li").nth(2).locator("video");
+  const video = page.locator("#orbit video");
+  await page.locator("#orbit").scrollIntoViewIfNeeded();
   expect(await video.getAttribute("src")).toBeNull();
   await page.getByRole("button", { name: "Pause the Orbit video" }).click();
   await expect.poll(() => video.getAttribute("src")).toMatch(/orbit-loop-(dark|light)\.mp4$/);
+  await ctx.close();
+});
+
+test("at 360 the nav and the page fit, with no sideways overflow", async ({ browser }) => {
+  const ctx = await browser.newContext({ ...PHONE, viewport: { width: 360, height: 780 } });
+  const page = await ctx.newPage();
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  const nav = await page.getByRole("navigation", { name: "Main" }).evaluate((n) => ({ scroll: n.scrollWidth, client: n.clientWidth }));
+  expect(nav.scroll).toBeLessThanOrEqual(nav.client);
   await ctx.close();
 });
 
@@ -168,23 +209,7 @@ test("at 390 the page is exactly as wide as the phone (no sideways overflow)", a
   await ctx.close();
 });
 
-test("at 390, only the hero phone on screen loads its loop; swiping loads the next", async ({ browser }) => {
-  const ctx = await browser.newContext(PHONE);
-  const page = await ctx.newPage();
-  const requested: string[] = [];
-  page.on("request", (r) => {
-    if (r.url().endsWith(".mp4")) requested.push(r.url().split("/").pop()!);
-  });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const srcs = () => page.$$eval("#top li video", (vs) => vs.map((v) => v.getAttribute("src")));
-  await expect.poll(srcs).toEqual([expect.stringMatching(/bitewise-loop-(dark|light)\.mp4$/), null, null]);
-  await page.locator("#top ul").evaluate((ul) => ul.scrollTo({ left: (ul.children[1] as HTMLElement).offsetLeft, behavior: "instant" }));
-  await expect.poll(async () => (await srcs())[1]).toMatch(/ascend-loop-(dark|light)\.mp4$/);
-  expect(requested.filter((f) => f.includes("demo"))).toEqual([]);
-  await ctx.close();
-});
-
-test("at 1440, all three hero loops load and nothing else does", async ({ browser }) => {
+test("each loop loads only near the screen: Bitewise's at once, Orbit's once scrolled to; no tour", async ({ browser }) => {
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
   const requested = new Set<string>();
@@ -192,13 +217,48 @@ test("at 1440, all three hero loops load and nothing else does", async ({ browse
     if (r.url().endsWith(".mp4")) requested.add(r.url().split("/").pop()!.replace(/-(dark|light)\.mp4$/, ""));
   });
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect.poll(() => [...requested].sort()).toEqual(["ascend-loop", "bitewise-loop", "orbit-loop"]);
+  await expect.poll(() => requested.has("bitewise-loop")).toBe(true);
+  expect(requested.has("orbit-loop")).toBe(false);
+  await page.locator("#orbit").scrollIntoViewIfNeeded();
+  await expect.poll(() => requested.has("orbit-loop")).toBe(true);
+  expect([...requested].filter((f) => f.includes("demo"))).toEqual([]);
   await ctx.close();
 });
 
-test("Demo video: one button per tile; the dialog opens on top, Esc and the backdrop close it, focus comes back", async ({ browser }) => {
+// Round 18: nothing moves once it is drawn: fonts, posters, the toggle and the copy button
+// all hold their space.
+for (const [label, opts] of [
+  ["390", PHONE],
+  ["1440", DESKTOP],
+] as const) {
+  test(`no layout shift on load or through a full scroll (${label})`, async ({ browser }) => {
+    const ctx = await browser.newContext(opts);
+    await ctx.addInitScript(() => {
+      const w = window as unknown as { __cls: number };
+      w.__cls = 0;
+      new PerformanceObserver((l) => {
+        for (const e of l.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+          if (!e.hadRecentInput) w.__cls += e.value;
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    const page = await ctx.newPage();
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+        window.scrollTo({ top: y, behavior: "instant" });
+        await new Promise((r) => setTimeout(r, 120));
+      }
+    });
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
+    await ctx.close();
+  });
+}
+
+test("Demo video: one button per project; the dialog opens on top, Esc and the backdrop close it, focus comes back", async ({ browser }) => {
   for (const theme of ["dark", "light"] as const) {
-    const ctx = await browser.newContext({ ...DESKTOP, colorScheme: theme });
+    const ctx = await themed(browser, theme);
     const page = await ctx.newPage();
     await page.goto("/");
     for (const { name, title, slug } of APPS) {
@@ -288,7 +348,7 @@ test("Demo video: the page behind doesn't scroll or shift, and the lock lifts on
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
   await page.goto("/");
-  await page.locator("#work").scrollIntoViewIfNeeded();
+  await page.locator("#orbit").scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => ({ y: window.scrollY, w: document.documentElement.clientWidth }));
   const button = page.getByRole("button", { name: "Demo video of Orbit" });
   await button.click();
@@ -305,17 +365,6 @@ test("Demo video: the page behind doesn't scroll or shift, and the lock lifts on
   await expect(page.locator("html")).not.toHaveAttribute("data-dialog");
   await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(opened.y);
-  await ctx.close();
-});
-
-test("Reduce Motion at 390: pressing play on a phone not yet swiped to loads it", async ({ browser }) => {
-  const ctx = await browser.newContext({ ...PHONE, reducedMotion: "reduce" });
-  const page = await ctx.newPage();
-  await page.goto("/", { waitUntil: "networkidle" });
-  const video = page.locator("#top li").nth(1).locator("video");
-  expect(await video.getAttribute("src")).toBeNull();
-  await page.getByRole("button", { name: "Pause the Ascend video" }).click();
-  await expect.poll(() => video.getAttribute("src")).toMatch(/ascend-loop-(dark|light)\.mp4$/);
   await ctx.close();
 });
 
@@ -363,7 +412,7 @@ const CASES = [
 for (const c of CASES) {
   const CASE = `/work/${c.slug}`;
 
-  test(`case study (${c.slug}): its tile opens it, and Back to the work returns to the tile`, async ({ browser }) => {
+  test(`case study (${c.slug}): its project opens it, and Back to the work returns to Work`, async ({ browser }) => {
     const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
     const page = await ctx.newPage();
     await page.goto("/");
@@ -372,7 +421,7 @@ for (const c of CASES) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.study.title);
     await page.getByRole("link", { name: "Back to the work" }).click();
     await expect(page).toHaveURL(/\/#work$/);
-    await expect(page.getByRole("heading", { level: 2, name: "Work", exact: true })).toBeInViewport();
+    await expect(page.locator("#bitewise h3")).toBeInViewport();
     // The keyboard carries on from the Work section, not from the top of the page.
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => !!document.activeElement?.closest("#work"))).toBe(true);
@@ -404,7 +453,7 @@ for (const c of CASES) {
   // What each image shows is checked in content/site.test.ts, from the origin in the file.
   for (const theme of ["light", "dark"] as const) {
     test(`case study (${c.slug}): the header phone and the figure match the ${theme} theme`, async ({ browser }) => {
-      const ctx = await browser.newContext({ ...DESKTOP, colorScheme: theme });
+      const ctx = await themed(browser, theme);
       const page = await ctx.newPage();
       await page.goto(CASE);
       for (const [alt, file] of [
@@ -449,7 +498,7 @@ test("home footer: Work moves the keyboard's starting point to the Work section"
   const page = await ctx.newPage();
   await page.goto("/");
   await page.getByRole("contentinfo").getByRole("link", { name: "Work", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Work", exact: true })).toBeInViewport();
+  await expect(page.locator("#bitewise h3")).toBeInViewport();
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => !!document.activeElement?.closest("#work"))).toBe(true);
   await ctx.close();
@@ -465,6 +514,7 @@ for (const [name, opts] of [
     await page.goto("/");
     for (const [label, id] of [
       ["Work", "work"],
+      ["Skills", "skills"],
       ["About", "about"],
     ]) {
       await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: label, exact: true }).click();
@@ -498,17 +548,7 @@ for (const [name, opts] of [
   }
 }
 
-test("the hero phones are tilted when motion is allowed", async ({ browser }) => {
-  const ctx = await browser.newContext(DESKTOP);
-  const page = await ctx.newPage();
-  await page.goto("/", { waitUntil: "networkidle" });
-  const tilts = await page.$$eval("#top .tilt", (ts) => ts.map((t) => getComputedStyle(t).transform));
-  expect(tilts).toHaveLength(3);
-  for (const t of tilts) expect(t).not.toBe("none");
-  await ctx.close();
-});
-
-test("Reduce Motion: the phones are flat and no video plays or downloads", async ({ browser }) => {
+test("Reduce Motion: no video plays or downloads until the visitor presses play", async ({ browser }) => {
   const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/", { waitUntil: "networkidle" });
@@ -516,19 +556,17 @@ test("Reduce Motion: the phones are flat and no video plays or downloads", async
   const state = await page.evaluate(() => ({
     playing: [...document.querySelectorAll("video")].filter((v) => !v.paused).length,
     sources: [...document.querySelectorAll("video")].filter((v) => v.getAttribute("src")).length,
-    tilts: [...document.querySelectorAll("#top .tilt")].map((t) => getComputedStyle(t).transform),
   }));
   expect(state.playing).toBe(0);
   expect(state.sources).toBe(0);
-  expect(state.tilts).toEqual(["none", "none", "none"]);
   // The visitor can still choose to play it.
   await page.getByRole("button", { name: "Pause the Bitewise video" }).click();
-  await expect.poll(() => page.evaluate(() => document.querySelector("#top li video")?.getAttribute("src"))).toMatch(/bitewise-loop/);
+  await expect.poll(() => page.evaluate(() => document.querySelector("#bitewise video")?.getAttribute("src"))).toMatch(/bitewise-loop/);
   await ctx.close();
 });
 
-test("the theme toggle is remembered and applied before paint", async ({ browser }) => {
-  const ctx = await browser.newContext({ ...DESKTOP, colorScheme: "dark" });
+test("dark by default, whatever the system says; the toggle is remembered and applied before paint", async ({ browser }) => {
+  const ctx = await browser.newContext({ ...DESKTOP, colorScheme: "light" });
   const page = await ctx.newPage();
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -551,23 +589,24 @@ test("unknown pages get the 404 in the same world", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Go to the home page" })).toBeVisible();
 });
 
-// Round 12: motion polish.
-test("Demo video grows out of the tile's phone and shrinks back into it", async ({ browser }) => {
-  const ctx = await browser.newContext(DESKTOP);
+// Round 12, moved in round 18: the tour grows out of its project's loop phone and back into it.
+test("Demo video grows out of the project's phone and shrinks back into it", async ({ browser }) => {
+  const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "no-preference" });
   const page = await ctx.newPage();
+  // The loop held back, so the phone shows its poster (a playing loop hands over its current
+  // frame instead: e2e/video.e2e.ts, where H.264 decodes).
+  await page.route(/-loop-(dark|light)\.mp4/, (r) => r.abort());
   await page.goto("/");
   const article = page.locator("article:has(#as-title)");
-  await article.locator(".screen-crop").scrollIntoViewIfNeeded();
-  // Let the tile's own scroll reveal (scale .97 → 1, 560 ms) finish first.
-  await expect.poll(() => article.evaluate((a) => a.getAnimations({ subtree: true }).length + (a.getAttribute("data-reveal") === "hidden" ? 1 : 0))).toBe(0);
-  await page.waitForTimeout(700);
-  const tile = (await article.locator(".screen-crop .phone").boundingBox())!;
-  // Lazy: wait until the tile's picture has loaded (without it the dialog simply has no still).
-  const tileImg = article.locator(".screen-crop img:visible");
-  await expect.poll(() => tileImg.evaluate((i: HTMLImageElement) => i.complete && i.currentSrc)).toBeTruthy();
-  const tileSrc = await tileImg.evaluate((i: HTMLImageElement) => i.currentSrc);
+  await article.locator(".project-media").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  const origin = (await article.locator(".project-media .phone").boundingBox())!;
+  // Wait until the phone's poster has loaded (without it the dialog simply has no still).
+  const poster = article.locator(".project-media img:visible");
+  await expect.poll(() => poster.evaluate((i: HTMLImageElement) => i.complete && i.currentSrc)).toBeTruthy();
+  const posterSrc = await poster.evaluate((i: HTMLImageElement) => i.currentSrc);
   await article.getByRole("button", { name: "Demo video of Ascend" }).click();
-  // Freeze the expand at its first frame: the dialog's phone sits exactly on the tile's.
+  // Freeze the expand at its first frame: the dialog's phone sits exactly on the project's.
   const start = await page.evaluate(() => {
     const phone = document.querySelector<HTMLElement>("dialog[open] .phone")!;
     for (const a of phone.getAnimations()) {
@@ -575,18 +614,17 @@ test("Demo video grows out of the tile's phone and shrinks back into it", async 
       a.currentTime = 0;
     }
     const r = phone.getBoundingClientRect();
-    // The tile's phone right now (hidden, but laid out; possibly lifted by the hover).
-    const t = document.querySelector("article:has(#as-title) .screen-crop .phone")!.getBoundingClientRect();
-    return { x: r.x, y: r.y, width: r.width, tile: { x: t.x, y: t.y, width: t.width }, still: document.querySelector<HTMLImageElement>("dialog[open] .demo-still")?.src ?? null };
+    const t = document.querySelector("article:has(#as-title) .project-media .phone")!.getBoundingClientRect();
+    return { x: r.x, y: r.y, width: r.width, origin: { x: t.x, y: t.y, width: t.width }, still: document.querySelector<HTMLImageElement>("dialog[open] .demo-still")?.src ?? null };
   });
-  expect(Math.abs(start.tile.width - tile.width)).toBeLessThan(1);
-  expect(Math.abs(start.x - start.tile.x)).toBeLessThan(2);
-  expect(Math.abs(start.y - start.tile.y)).toBeLessThan(3);
-  expect(Math.abs(start.width - start.tile.width)).toBeLessThan(2);
-  // It shows the tile's own (already loaded) picture while it moves.
-  expect(start.still).toBe(tileSrc);
-  // The tile's phone is "in" the dialog meanwhile.
-  await expect(article.locator(".screen-crop .phone")).toBeHidden();
+  expect(Math.abs(start.origin.width - origin.width)).toBeLessThan(1);
+  expect(Math.abs(start.x - start.origin.x)).toBeLessThan(2);
+  expect(Math.abs(start.y - start.origin.y)).toBeLessThan(3);
+  expect(Math.abs(start.width - start.origin.width)).toBeLessThan(2);
+  // It shows the phone's own (already loaded) poster while it moves.
+  expect(start.still).toBe(posterSrc);
+  // The project's phone is "in" the dialog meanwhile.
+  await expect(article.locator(".project-media .phone")).toBeHidden();
   await page.evaluate(() => document.querySelector<HTMLElement>("dialog[open] .phone")!.getAnimations().forEach((a) => a.finish()));
 
   // Close: it plays the shrink with the dialog still open, then closes and puts everything back.
@@ -594,7 +632,7 @@ test("Demo video grows out of the tile's phone and shrinks back into it", async 
   await page.getByRole("button", { name: "Close the video" }).click();
   await expect(page.locator("dialog[data-closing]")).toHaveCount(1);
   await expect(page.getByRole("dialog", { name: "Ascend demo video" })).toBeHidden();
-  await expect(article.locator(".screen-crop .phone")).toBeVisible();
+  await expect(article.locator(".project-media .phone")).toBeVisible();
   await expect(article.getByRole("button", { name: "Demo video of Ascend" })).toBeFocused();
   await expect(page.locator("html")).not.toHaveAttribute("data-dialog");
   await ctx.close();
@@ -653,31 +691,29 @@ test("Esc during the expand closes cleanly and never downloads the tour", async 
   await ctx.close();
 });
 
-test("at 390 in dark, the expand starts on the tile's phone with the dark picture; the poster takes over", async ({ browser }) => {
-  const ctx = await browser.newContext({ ...PHONE, colorScheme: "dark" });
-  await ctx.addInitScript(() => localStorage.setItem("theme", "dark"));
+// At 390 the links sit below the phone, so pressing Demo video scrolls the phone off screen and
+// the dialog fades in place rather than growing (logic-checker, round 18): checked here, with the
+// light poster as its still.
+test("at 390 in light, Demo video pressed below the phone fades in with the light poster; the tour's poster takes over", async ({ browser }) => {
+  const ctx = await themed(browser, "light", PHONE);
   const page = await ctx.newPage();
+  await page.route(/-loop-(dark|light)\.mp4/, (r) => r.abort());
   await page.goto("/");
   const article = page.locator("article:has(#or-title)");
-  await article.locator(".screen-crop").scrollIntoViewIfNeeded();
+  await article.locator(".project-media").scrollIntoViewIfNeeded();
   await page.waitForTimeout(900);
-  const tileImg = article.locator(".screen-crop img:visible");
-  await expect.poll(() => tileImg.evaluate((i: HTMLImageElement) => i.complete && i.currentSrc)).toBeTruthy();
+  const poster = article.locator(".project-media img:visible");
+  await expect.poll(() => poster.evaluate((i: HTMLImageElement) => i.complete && i.currentSrc)).toBeTruthy();
   await article.getByRole("button", { name: "Demo video of Orbit" }).click();
   const start = await page.evaluate(() => {
     const phone = document.querySelector<HTMLElement>("dialog[open] .phone")!;
-    for (const a of phone.getAnimations()) {
-      a.pause();
-      a.currentTime = 0;
-    }
-    const r = phone.getBoundingClientRect();
-    const t = document.querySelector("article:has(#or-title) .screen-crop .phone")!.getBoundingClientRect();
-    return { dx: r.x - t.x, dy: r.y - t.y, dw: r.width - t.width, still: document.querySelector<HTMLImageElement>("dialog[open] .demo-still")!.src };
+    const props = phone.getAnimations().flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)));
+    return { props, still: document.querySelector<HTMLImageElement>("dialog[open] .demo-still")!.src };
   });
-  expect(Math.abs(start.dx)).toBeLessThan(2);
-  expect(Math.abs(start.dy)).toBeLessThan(3);
-  expect(Math.abs(start.dw)).toBeLessThan(2);
-  expect(decodeURIComponent(start.still)).toContain("orbit-person-dark");
+  // A fade: opacity only, no move from the off-screen phone.
+  expect(start.props).toContain("opacity");
+  expect(start.props).not.toContain("transform");
+  expect(decodeURIComponent(start.still)).toContain("orbit-loop-poster-light");
   // Once it lands, the video is mounted with the same picture as its poster, and the still steps aside.
   await page.evaluate(() => document.querySelector<HTMLElement>("dialog[open] .phone")!.getAnimations().forEach((a) => a.finish()));
   const video = page.locator("dialog[open] video");
@@ -686,7 +722,7 @@ test("at 390 in dark, the expand starts on the tile's phone with the dark pictur
   await ctx.close();
 });
 
-test("Reduce Motion: the Demo video opens in place, the tile's phone stays put", async ({ browser }) => {
+test("Reduce Motion: the Demo video opens in place, the project's phone stays put", async ({ browser }) => {
   const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
@@ -702,36 +738,6 @@ test("the page behind an open Demo video dims and blurs", async ({ page }) => {
   await page.getByRole("button", { name: "Demo video of Ascend" }).click();
   const backdrop = await page.evaluate(() => getComputedStyle(document.querySelector("dialog[open]")!, "::backdrop").backdropFilter);
   expect(backdrop).toContain("blur(6px)");
-});
-
-test("the headline wipes in once on load, with no mask left afterwards; not under Reduce Motion", async ({ browser }) => {
-  for (const [reducedMotion, name] of [
-    ["no-preference", "headline-wipe"],
-    ["reduce", "none"],
-  ] as const) {
-    const ctx = await browser.newContext({ ...DESKTOP, reducedMotion });
-    const page = await ctx.newPage();
-    // Freeze the wipe at its start to read the mask it applies.
-    await page.addInitScript(() =>
-      document.addEventListener("animationstart", (e) => {
-        if (e.animationName !== "headline-wipe") return;
-        const a = (e.target as Element).getAnimations()[0];
-        a.pause();
-        a.currentTime = 0;
-        (window as unknown as { __mask?: string }).__mask = getComputedStyle(e.target as Element).maskImage;
-        a.play();
-      }),
-    );
-    await page.goto("/");
-    const h1 = page.locator("h1");
-    expect(await h1.evaluate((e) => getComputedStyle(e).animationName)).toBe(name);
-    if (name === "headline-wipe") {
-      await expect.poll(() => page.evaluate(() => (window as unknown as { __mask?: string }).__mask)).toContain("linear-gradient");
-    }
-    await page.waitForTimeout(600);
-    expect(await h1.evaluate((e) => getComputedStyle(e).maskImage)).toBe("none");
-    await ctx.close();
-  }
 });
 
 test("icon swaps blur-crossfade (theme toggle, pause/play); instant under Reduce Motion", async ({ browser }) => {

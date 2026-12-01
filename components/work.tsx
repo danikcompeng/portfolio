@@ -1,11 +1,10 @@
 import { PageLink } from "./page-link";
-import type { StaticImageData } from "next/image";
-import { ascend, bitewise, fmt, flags, links, orbit, type Stat } from "@/content/site";
+import { ascend, bitewise, flags, fmt, links, orbit, type Stat } from "@/content/site";
 import { DemoVideo } from "./demo-video";
 import { ArrowUpRight } from "./icons";
-import { demos, stills } from "./media";
-import { Phone, ScreenLayer } from "./phone";
-import { Reveal } from "./reveal";
+import { ascendLoop, bitewiseLoop, demos, orbitLoop, type Demo, type Loop } from "./media";
+import { PauseButton, VideoLayer, VideoProvider } from "./loop-video";
+import { Phone } from "./phone";
 
 export function OutLink({
   href,
@@ -33,11 +32,10 @@ export function OutLink({
   );
 }
 
-/** Numbers as data: the floor in mono, the label in text. Sources live in content/site.ts.
- *  `stacked`: one stat per row at every width (the Work tiles); otherwise they wrap in a row. */
-export function Facts({ items, stacked = false }: { items: { stat: Stat; label: string }[]; stacked?: boolean }) {
+/** Numbers as data: the floor in mono, the label in text. Sources live in content/site.ts. */
+export function Facts({ items }: { items: { stat: Stat; label: string }[] }) {
   return (
-    <ul className={`mt-6 flex content-start ${stacked ? "flex-col gap-y-2" : "flex-wrap gap-x-6 gap-y-2"}`}>
+    <ul className="mt-6 flex flex-wrap content-start gap-x-6 gap-y-2">
       {items.map(({ stat, label }) => (
         <li key={label} className="flex items-baseline gap-2 text-[0.9375rem] text-ink-muted">
           <span className="t-data text-[0.9375rem] font-medium text-ink">{fmt(stat)}</span>
@@ -48,18 +46,70 @@ export function Facts({ items, stacked = false }: { items: { stat: Stat; label: 
   );
 }
 
-/** A tile's still: a phone cropped by the tile's bottom edge, showing a screen in the theme on screen. */
-function TileStill({ image, alt }: { image: { dark: StaticImageData; light: StaticImageData }; alt: string }) {
-  return (
-    <div className="tile-media screen-crop mt-auto pt-10">
-      <Phone>
-        <ScreenLayer image={image} alt={alt} sizes="(min-width: 1100px) 260px, 280px" />
-      </Phone>
-    </div>
-  );
-}
+type App = {
+  id: "bw" | "as" | "or";
+  slug: "bitewise" | "ascend" | "orbit";
+  name: string;
+  line: string;
+  why: string;
+  builtWith: string[];
+  decision: { title: string; body: string };
+  numbers: { stat: Stat; label: string }[];
+  open: string;
+  code: string;
+  loop: Loop;
+  demo: Demo;
+  video: { caption: string; alt: string };
+};
 
-/** Every tile's last link: its case study (round 17). The name tells the three apart, like "Demo video of Orbit". */
+// The three apps (plans/portfolio.md, round 18): the same anatomy for each, none the main one.
+// At most two numbers each, from their sourced Stats.
+const apps: App[] = [
+  {
+    id: "bw",
+    slug: "bitewise",
+    ...bitewise,
+    numbers: [
+      { stat: bitewise.stats.unitTests, label: "unit tests" },
+      { stat: bitewise.stats.codeReviews, label: "code reviews" },
+    ],
+    open: links.bitewise,
+    code: links.bitewiseCode,
+    loop: bitewiseLoop,
+    demo: demos.bitewise,
+  },
+  {
+    id: "as",
+    slug: "ascend",
+    ...ascend,
+    numbers: [
+      { stat: ascend.stats.unitTests, label: "unit and database tests" },
+      { stat: ascend.stats.findings, label: "review findings" },
+    ],
+    open: links.ascend,
+    code: links.ascendCode,
+    loop: ascendLoop,
+    demo: demos.ascend,
+  },
+  {
+    id: "or",
+    slug: "orbit",
+    ...orbit,
+    numbers: [
+      { stat: orbit.stats.unitTests, label: "unit tests" },
+      { stat: orbit.stats.findings, label: "review findings" },
+    ],
+    open: links.orbit,
+    code: links.orbitCode,
+    loop: orbitLoop,
+    demo: demos.orbit,
+  },
+];
+
+// The phone's width per layout (keep in sync with .project-media in app/globals.css).
+const SIZES = "(min-width: 1100px) 300px, min(72vw, 300px)";
+
+/** Every project's case study link. The name tells the three apart, like "Demo video of Orbit". */
 function CaseStudyLink({ slug, name }: { slug: string; name: string }) {
   if (!flags.caseStudy) return null;
   return (
@@ -69,116 +119,86 @@ function CaseStudyLink({ slug, name }: { slug: string; name: string }) {
   );
 }
 
-function Decision({ title, body }: { title: string; body: string }) {
+function Project({ app, first }: { app: App; first: boolean }) {
+  const { id, slug, name } = app;
   return (
-    <div>
-      <h4 className="font-semibold tracking-[-0.01em]">{title}</h4>
-      <p className="mt-1 max-w-[38ch] text-[0.9375rem] leading-relaxed text-ink-muted">{body}</p>
-    </div>
+    <article id={slug} className={`project project-${id}`} aria-labelledby={`${id}-title`}>
+      <header className="project-head">
+        <h3 id={`${id}-title`} className="t-section">
+          {name}
+        </h3>
+        <p className="t-lead mt-3 max-w-[34rem] text-balance">{app.line}</p>
+      </header>
+
+      {/* The one visual: the app's loop in a phone. The Demo video grows out of it. */}
+      <VideoProvider sources={app.loop.sources} start={app.loop.start} loopFrom={app.loop.loopFrom} lazy>
+        <figure className="project-media" data-demo-origin aria-labelledby={`${id}-caption`}>
+          <div role="img" aria-label={app.video.alt}>
+            <Phone>
+              <VideoLayer posters={app.loop.posters} sizes={SIZES} priority={first} />
+            </Phone>
+          </div>
+          <figcaption className="project-caption">
+            <PauseButton label={`Pause the ${name} video`} />
+            <span id={`${id}-caption`}>{app.video.caption}</span>
+          </figcaption>
+        </figure>
+      </VideoProvider>
+
+      <div className="project-body">
+        <dl className="spec">
+          <div>
+            <dt>Why I built it</dt>
+            <dd>{app.why}</dd>
+          </div>
+          <div>
+            <dt>Built with</dt>
+            <dd className="spec-tech">{app.builtWith.join(" · ")}</dd>
+          </div>
+          <div>
+            <dt>Key decision</dt>
+            <dd>
+              <p className="font-semibold tracking-[-0.01em]">{app.decision.title}</p>
+              <p className="mt-1 text-ink-muted">{app.decision.body}</p>
+            </dd>
+          </div>
+          <div>
+            <dt>Numbers</dt>
+            <dd>
+              <ul className="spec-numbers">
+                {app.numbers.map(({ stat, label }) => (
+                  <li key={label}>
+                    <span className="spec-number">{fmt(stat)}</span> {label}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+
+        <div className="project-links">
+          <OutLink href={app.open}>{`Open ${name}`}</OutLink>
+          <DemoVideo name={name} demo={app.demo} />
+          <CaseStudyLink slug={slug} name={name} />
+          <OutLink href={app.code} label={`Code on GitHub for ${name}`}>
+            Code on GitHub
+          </OutLink>
+        </div>
+      </div>
+    </article>
   );
 }
 
-
-// Three tiles of the same size and layout (plans/portfolio.md, round 10). From 1100 px they
-// sit side by side and share their rows (subgrid), so headings, facts, decisions, links and
-// phones line up across all three.
-// The links: one per row, in the same order on every tile; each is 44 px tall, so the rows
-// are evenly spaced without a gap.
-const tileLinksClass = "mt-4 flex flex-col items-start";
-const tileClass = "tile flex flex-col min-[1100px]:row-span-6 min-[1100px]:grid min-[1100px]:grid-rows-subgrid min-[1100px]:gap-y-0";
-
 export function Work() {
   return (
-    <section id="work" className="mx-auto max-w-[var(--max)] px-[var(--gutter)] py-[clamp(96px,12vw,160px)]" aria-labelledby="work-title">
-      <h2 id="work-title" className="t-section">
+    <section id="work" className="mx-auto max-w-[var(--max)] px-[var(--gutter)]" aria-labelledby="work-title">
+      {/* Named for screen readers and the nav; the three apps' own names carry the page. */}
+      <h2 id="work-title" className="sr-only">
         Work
       </h2>
-      <p className="t-lead mt-4 max-w-[36rem] text-ink-muted">
-        Three apps you can open right now.
-      </p>
-
-      <div className="mt-14 grid grid-cols-1 gap-5 min-[1100px]:grid-cols-3">
-        {/* Bitewise */}
-        <Reveal as="article" className={`${tileClass} tile-bw`} aria-labelledby="bw-title">
-          <h3 id="bw-title" className="t-title">
-            {bitewise.name}
-          </h3>
-          <div>
-            <p className="t-lead mt-3 text-balance">{bitewise.tileLine}</p>
-          </div>
-          <Facts
-            stacked
-            items={[
-              { stat: bitewise.stats.unitTests, label: "unit tests" },
-              { stat: bitewise.stats.e2eTests, label: "end-to-end tests" },
-              { stat: bitewise.stats.codeReviews, label: "code reviews" },
-            ]}
-          />
-          <div className="mt-6">
-            <Decision {...bitewise.decision} />
-          </div>
-          <div className={tileLinksClass}>
-            <OutLink href={links.bitewise}>Open Bitewise</OutLink>
-            <DemoVideo name={bitewise.name} demo={demos.bitewise} />
-            <CaseStudyLink slug="bitewise" name={bitewise.name} />
-          </div>
-          <TileStill image={stills.bitewise} alt={bitewise.still.alt} />
-        </Reveal>
-
-        {/* Ascend */}
-        <Reveal as="article" delay={80} className={`${tileClass} tile-as`} aria-labelledby="as-title">
-          <h3 id="as-title" className="t-title">
-            {ascend.name}
-          </h3>
-          <div>
-            <p className="t-lead mt-3 text-balance">{ascend.oneLiner}</p>
-            <p className="mt-2 text-[0.9375rem] text-ink-muted">{ascend.detail}</p>
-          </div>
-          <Facts
-            stacked
-            items={[
-              { stat: ascend.stats.unitTests, label: "unit and database tests" },
-              { stat: ascend.stats.browserTests, label: "browser tests" },
-              { stat: ascend.stats.findings, label: "review findings" },
-            ]}
-          />
-          <div className="mt-6">
-            <Decision {...ascend.decision} />
-          </div>
-          <div className={tileLinksClass}>
-            <OutLink href={links.ascend}>Open Ascend</OutLink>
-            <DemoVideo name={ascend.name} demo={demos.ascend} />
-            <CaseStudyLink slug="ascend" name={ascend.name} />
-          </div>
-          <TileStill image={stills.ascend} alt={ascend.still.alt} />
-        </Reveal>
-
-        {/* Orbit */}
-        <Reveal as="article" delay={160} className={`${tileClass} tile-or`} aria-labelledby="or-title">
-          <h3 id="or-title" className="t-title">
-            {orbit.name}
-          </h3>
-          <div>
-            <p className="t-lead mt-3 text-balance">{orbit.oneLiner}</p>
-          </div>
-          <Facts
-            stacked
-            items={[
-              { stat: orbit.stats.unitTests, label: "unit tests" },
-              { stat: orbit.stats.findings, label: "review findings" },
-            ]}
-          />
-          <div className="mt-6">
-            <Decision {...orbit.decision} />
-          </div>
-          <div className={tileLinksClass}>
-            <OutLink href={links.orbit}>Open Orbit</OutLink>
-            <DemoVideo name={orbit.name} demo={demos.orbit} />
-            <CaseStudyLink slug="orbit" name={orbit.name} />
-          </div>
-          <TileStill image={stills.orbit} alt={orbit.still.alt} />
-        </Reveal>
-      </div>
+      {apps.map((app, i) => (
+        <Project key={app.id} app={app} first={i === 0} />
+      ))}
     </section>
   );
 }

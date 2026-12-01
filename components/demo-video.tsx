@@ -72,6 +72,28 @@ function move(phone: HTMLElement, tile: NonNullable<Geometry>, way: "open" | "cl
   return out;
 }
 
+/**
+ * What the phone it grows from shows right now: the loop's current frame when the video is
+ * showing one (drawn to a canvas; the files are same-origin), else the theme's poster.
+ */
+function shownFrame(phone: Element | null, theme: Theme): string | null {
+  const v = phone?.querySelector("video");
+  if (v && v.readyState >= 2 && v.videoWidth && getComputedStyle(v).opacity !== "0") {
+    try {
+      const c = document.createElement("canvas");
+      c.width = v.videoWidth;
+      c.height = v.videoHeight;
+      c.getContext("2d")?.drawImage(v, 0, 0);
+      return c.toDataURL("image/jpeg", 0.86);
+    } catch {
+      // A tainted or unreadable frame: the poster will do.
+    }
+  }
+  // A lazy poster may not have loaded yet: its own URL still names the right picture.
+  const poster = phone?.querySelector<HTMLImageElement>(`img.only-${theme}`);
+  return poster?.currentSrc || poster?.src || null;
+}
+
 export function DemoVideo({ name, demo }: { name: string; demo: Demo }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -97,7 +119,8 @@ export function DemoVideo({ name, demo }: { name: string; demo: Demo }) {
   const theme = useTheme();
   const id = `demo-${name.toLowerCase()}`;
 
-  const tilePhone = () => trigger.current?.closest("article")?.querySelector(".screen-crop .phone") ?? null;
+  // The phone it grows out of: its project's loop phone (round 18; was the tile's still).
+  const tilePhone = () => trigger.current?.closest("article")?.querySelector("[data-demo-origin] .phone") ?? null;
   const dialogPhone = () => phoneBox.current?.querySelector<HTMLElement>(".phone") ?? null;
   const reduced = () => window.matchMedia(REDUCED_MOTION_QUERY).matches;
 
@@ -105,7 +128,7 @@ export function DemoVideo({ name, demo }: { name: string; demo: Demo }) {
     const d = dialog.current;
     if (!d || d.open || !theme) return;
     const tile = tilePhone();
-    setStill(tile?.querySelector<HTMLImageElement>(`img.only-${theme}`)?.currentSrc || null);
+    setStill(shownFrame(tile, theme));
     setStillShown(false);
     setVideoOn(false);
     setCover("none");
@@ -124,7 +147,7 @@ export function DemoVideo({ name, demo }: { name: string; demo: Demo }) {
     const from = fromTile(tile, phone);
     motion.current = from ? move(phone, from, "open") : [phone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DURATION, easing: EASE })];
     // The tile's phone is "in" the dialog now (hidden behind the backdrop, so it can't double up).
-    if (from) tile?.closest(".screen-crop")?.setAttribute("data-away", "");
+    if (from) tile?.closest("[data-demo-origin]")?.setAttribute("data-away", "");
     // The tour mounts once the phone has landed, unless it's already closing (no download).
     Promise.all(motion.current.map((a) => a.finished))
       .catch(() => {})
@@ -162,7 +185,7 @@ export function DemoVideo({ name, demo }: { name: string; demo: Demo }) {
       // Cancelled (a second Esc closed it first): nothing to wait for.
     } finally {
       // Put the tile's phone back in the same frame the dialog goes, so neither is missing.
-      tilePhone()?.closest(".screen-crop")?.removeAttribute("data-away");
+      tilePhone()?.closest("[data-demo-origin]")?.removeAttribute("data-away");
       if (d.open) d.close();
     }
   };
@@ -175,7 +198,7 @@ export function DemoVideo({ name, demo }: { name: string; demo: Demo }) {
     if (phone) for (const p of ["transform", "transform-origin", "clip-path", "opacity"]) phone.style.removeProperty(p);
     closing.current = false;
     dialog.current?.removeAttribute("data-closing");
-    trigger.current?.closest("article")?.querySelector(".screen-crop")?.removeAttribute("data-away");
+    trigger.current?.closest("article")?.querySelector("[data-demo-origin]")?.removeAttribute("data-away");
     document.documentElement.removeAttribute("data-dialog");
   };
 
@@ -215,7 +238,7 @@ export function DemoVideo({ name, demo }: { name: string; demo: Demo }) {
   useEffect(() => {
     const button = trigger.current;
     return () => {
-      button?.closest("article")?.querySelector(".screen-crop")?.removeAttribute("data-away");
+      button?.closest("article")?.querySelector("[data-demo-origin]")?.removeAttribute("data-away");
       document.documentElement.removeAttribute("data-dialog");
     };
   }, []);

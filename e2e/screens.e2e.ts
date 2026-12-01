@@ -1,5 +1,6 @@
 // Screenshots for the design-critic: 390 x 844 @3 and 1440 x 900 @2, light and dark.
-// Per size and theme: the first viewport, each section, the open Demo video and a full page
+// Per size and theme: the first viewport, each section (Work, Skills, About, Contact), the open
+// Demo video and a full page
 // at 1x for the overview. Output:
 // docs/screenshots/<SHOTS_ROUND or "latest">/<width>-<theme>-<name>.png
 //
@@ -48,14 +49,14 @@ for (const size of sizes) {
 
       // Sections without the sticky nav laid over their top edge.
       await page.addStyleTag({ content: ".nav{visibility:hidden}" });
-      for (const [i, id] of ["work", "about"].entries()) {
+      for (const [i, id] of ["work", "skills", "about", "contact"].entries()) {
         await page.locator(`#${id}`).screenshot({ path: file(`0${i + 2}-${id}`) });
       }
 
       // The Demo video dialog, open on Orbit's tour (its first frame, or the poster-less phone).
       await page.getByRole("button", { name: "Demo video of Orbit" }).click();
       await page.waitForTimeout(1200);
-      await page.screenshot({ path: file("04-demo-video") });
+      await page.screenshot({ path: file("06-demo-video") });
       await page.keyboard.press("Escape");
 
       // Full page at 1x: the overview.

@@ -14,10 +14,14 @@ const pairs: [string, string, number][] = [
     ["ink", s, 4.5],
     ["ink-muted", s, 4.5],
   ]),
-  // Product links on their own tiles.
+  // Product links on their own tiles (the case study headers).
   ["bw-accent", "bw-field", 4.5],
   ["as-accent", "as-field", 4.5],
   ["or-accent", "or-field", 4.5],
+  // Product links and numbers on the page itself (round 18: each project on the stage).
+  ["bw-accent", "bg", 4.5],
+  ["as-accent", "bg", 4.5],
+  ["or-accent", "bg", 4.5],
   // Primary button: page colour on ink.
   ["bg", "ink", 4.5],
 ];

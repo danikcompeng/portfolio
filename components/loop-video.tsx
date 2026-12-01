@@ -6,8 +6,8 @@
 //   2. the page is visible and no Demo video dialog covers it;
 //   3. the visitor wants it: they pressed play, or they didn't press pause and don't ask
 //      for reduced motion.
-// It loads only once it is near the viewport and, inside a <VideoRow>, at least 60% inside
-// the row's scroll box (so on a phone only the snapped one loads, plans/portfolio.md round 10).
+// It loads only once it is near the viewport (round 18: the three loops sit in their own
+// project sections, far apart, so none waits for another).
 // No autoPlay attribute; the source is set after mount for the current theme and swapped
 // (keeping the position) when the theme changes. The element stays mounted.
 
@@ -43,30 +43,6 @@ type VideoState = {
 
 const VideoContext = createContext<VideoState | null>(null);
 
-/**
- * A horizontal scroll row of videos: the element whose box decides which ones load, and
- * whether the row's lead video has started (the others wait for it, round 11).
- */
-type Row = { el: HTMLElement | null; leadDone: boolean; markLead: () => void };
-const RowContext = createContext<Row | undefined>(undefined);
-
-/**
- * A swipeable row (an <ul>): videos inside load only once mostly inside it, and all but the
- * `lead` one only after the lead has played (or failed), so the first loop gets the bandwidth.
- */
-export function VideoRow({ children, className, label }: { children: ReactNode; className?: string; label: string }) {
-  const [row, setRow] = useState<HTMLUListElement | null>(null);
-  const [leadDone, setLeadDone] = useState(false);
-  const markLead = useCallback(() => setLeadDone(true), []);
-  return (
-    <RowContext.Provider value={{ el: row, leadDone, markLead }}>
-      <ul ref={setRow} className={className} aria-label={label}>
-        {children}
-      </ul>
-    </RowContext.Provider>
-  );
-}
-
 function useVideo() {
   const ctx = useContext(VideoContext);
   if (!ctx) throw new Error("VideoLayer and PauseButton must sit inside <VideoProvider>");
@@ -79,7 +55,6 @@ export function VideoProvider({
   start = 0,
   loopFrom,
   lazy = false,
-  lead = false,
 }: {
   children: ReactNode;
   sources: { dark: string; light: string };
@@ -87,8 +62,6 @@ export function VideoProvider({
   start?: number;
   /** Where each loop restarts (default: `start`), so it never replays the demo's login. */
   loopFrom?: number;
-  /** Inside a <VideoRow>: the video the others wait for. */
-  lead?: boolean;
   /** Set the source only once the video is within ~600 px of the viewport. */
   lazy?: boolean;
 }) {
@@ -98,17 +71,7 @@ export function VideoProvider({
   const theme = useTheme();
   const reduced = useMediaQuery(REDUCED_MOTION_QUERY);
   const covered = useDialogOpen();
-  // Inside a <VideoRow>: its element (null until it mounts) and the lead's state.
-  const rowCtx = useContext(RowContext);
-  const row = rowCtx?.el;
   const [near, setNear] = useState(!lazy);
-  const [inRow, setInRow] = useState(rowCtx === undefined);
-  // Not the lead of a row: wait until the lead has played.
-  const leadOk = !rowCtx || lead || rowCtx.leadDone;
-  const markLead = lead ? rowCtx?.markLead : undefined;
-  // The lead lets the others go once it plays, fails, is refused, or the visitor presses its
-  // button; and in any case 5 s after its source is set (a stalled network), so they can't
-  // wait forever (logic-checker, round 11).
   const [inView, setInView] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const [intent, setIntent] = useState<Intent>("auto");
@@ -118,8 +81,7 @@ export function VideoProvider({
 
   // Reduced motion and no choice yet: poster only, nothing downloads until they press play.
   const optedOut = reduced && intent === "auto";
-  // Pressing play counts as asking for it, wherever it sits in the row.
-  const src = near && ((inRow && leadOk) || intent === "play") && theme && !optedOut ? sources[theme] : undefined;
+  const src = near && theme && !optedOut ? sources[theme] : undefined;
   const wants = intent === "play" || (intent === "auto" && !reduced);
   const shouldPlay = Boolean(src) && inView && pageVisible && !covered && wants;
 
@@ -141,35 +103,11 @@ export function VideoProvider({
       );
       nearby.observe(el);
     }
-    // Mostly inside the row's scroll box (once is enough: a loaded video stays loaded).
-    let inside: IntersectionObserver | undefined;
-    if (row) {
-      inside = new IntersectionObserver(
-        ([e]) => {
-          if (e.isIntersecting) {
-            setInRow(true);
-            inside?.disconnect();
-          }
-        },
-        { root: row, threshold: 0.6 },
-      );
-      inside.observe(el);
-    }
     return () => {
       view.disconnect();
       nearby?.disconnect();
-      inside?.disconnect();
     };
-  }, [frame, lazy, row]);
-
-  useEffect(() => {
-    if (markLead && intent !== "auto") markLead();
-  }, [markLead, intent]);
-  useEffect(() => {
-    if (!markLead || !src) return;
-    const timer = setTimeout(markLead, 5000);
-    return () => clearTimeout(timer);
-  }, [markLead, src]);
+  }, [frame, lazy]);
 
   useEffect(() => {
     const onChange = () => setPageVisible(document.visibilityState === "visible");
@@ -217,10 +155,9 @@ export function VideoProvider({
     onPlaying: () => {
       setPlaying(true);
       setShownSrc(src);
-      markLead?.();
     },
-    // A lead that can't load mustn't hold the others back.
-    onError: () => markLead?.(),
+    // A file that can't load leaves the poster showing (its frame is the loop's first).
+    onError: () => setPlaying(false),
     onPause: () => setPlaying(false),
     // The position survives a theme swap on the element itself (data-t), so the new
     // source resumes where the old one was; the first load starts at the poster frame.

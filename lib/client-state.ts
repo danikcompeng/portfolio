@@ -23,31 +23,15 @@ export function useMediaQuery(query: string): boolean {
 function readTheme(): Theme {
   const attr = document.documentElement.getAttribute("data-theme");
   if (attr === "light" || attr === "dark") return attr;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "dark"; // dark by default (round 18)
 }
 
-function storedTheme(): Theme | null {
-  try {
-    const t = localStorage.getItem("theme");
-    return t === "light" || t === "dark" ? t : null;
-  } catch {
-    return null;
-  }
-}
-
+// Dark by default (round 18): with no stored choice the page stays dark, so a system theme
+// change mid-visit changes nothing; only the toggle does.
 function subscribeTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  // With no stored choice, follow the system when it changes mid-visit (e.g. macOS Auto).
-  const mql = window.matchMedia("(prefers-color-scheme: dark)");
-  const onSystem = () => {
-    if (!storedTheme()) document.documentElement.setAttribute("data-theme", mql.matches ? "dark" : "light");
-  };
-  mql.addEventListener("change", onSystem);
-  return () => {
-    observer.disconnect();
-    mql.removeEventListener("change", onSystem);
-  };
+  return () => observer.disconnect();
 }
 
 /** The theme in use, or null during server render and hydration. */
@@ -57,6 +41,8 @@ export function useTheme(): Theme | null {
 
 export function setTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
+  // The browser's own chrome follows (the server renders the dark colour).
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0d0e10" : "#f9fafb");
   try {
     localStorage.setItem("theme", theme);
   } catch {
