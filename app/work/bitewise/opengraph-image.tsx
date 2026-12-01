@@ -2,7 +2,7 @@ import { caseStudy } from "@/content/site";
 import { ogImage, ogSize, products } from "@/lib/og-image";
 
 // The case study's link preview: its title, in Bitewise's colour only.
-export const alt = "Dani Kainikkara: Bitewise case study. Cheap meals that hit your macros.";
+export const alt = caseStudy.ogAlt;
 export const size = ogSize;
 export const contentType = "image/png";
 

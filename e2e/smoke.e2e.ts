@@ -61,19 +61,20 @@ test("each hero phone is one image with its description, named by its caption; e
     await expect(page.locator(`article:has(${title})`).getByRole("img", { name: app.still.alt })).toHaveCount(1);
     await expect(page.locator(`article:has(${title}) video`)).toHaveCount(0);
   }
-  await expect(page.locator("article:has(#bw-title)").getByRole("link", { name: "Read the case study" })).toHaveAttribute(
-    "href",
-    "/work/bitewise",
-  );
+  for (const { name, title, slug } of APPS)
+    await expect(page.locator(`article:has(${title})`).getByRole("link", { name: `Read the case study of ${name}` })).toHaveAttribute(
+      "href",
+      `/work/${slug}`,
+    );
 });
 
-test("every tile has one decision and the same links (Bitewise adds its case study)", async ({ page }) => {
+test("every tile has one decision and the same links, its case study last", async ({ page }) => {
   await page.goto("/");
   for (const { name, title } of APPS) {
     const article = page.locator(`article:has(${title})`);
     await expect(article.locator("h4")).toHaveCount(1);
     const names = await article.locator(".text-link").evaluateAll((ls) => ls.map((l) => l.textContent?.trim()));
-    expect(names).toEqual([`Open ${name}`, "Demo video", ...(name === "Bitewise" ? ["Read the case study"] : [])]);
+    expect(names).toEqual([`Open ${name}`, "Demo video", "Read the case study"]);
   }
   await expect(page.getByRole("link", { name: /Code on GitHub/ })).toHaveCount(0);
 });
@@ -325,24 +326,123 @@ test("nothing unsupplied shows: no resume link, no [placeholder] text", async ({
   expect(text).not.toContain("[");
 });
 
-// The Bitewise case study (/work/bitewise).
-const CASE = "/work/bitewise";
+// The case studies (/work/bitewise, /work/ascend, /work/orbit): the same page for each app.
+const CASES = [
+  {
+    slug: "bitewise",
+    name: "Bitewise",
+    study: site.caseStudy,
+    header: { alt: site.bitewise.screens.today.alt, file: "bitewise-today" },
+    figure: "bitewise-swap-sheet",
+    outside: [
+      site.links.bitewise,
+      site.links.bitewiseCode,
+      site.links.bitewiseTour,
+      site.links.bitewiseFixFree,
+      site.links.bitewiseFixOvernight,
+    ],
+  },
+  {
+    slug: "ascend",
+    name: "Ascend",
+    study: site.ascendCaseStudy,
+    header: { alt: site.ascend.screens.today.alt, file: "ascend-today" },
+    figure: "ascend-summit",
+    outside: [site.links.ascend, site.links.ascendCode, site.links.ascendTour],
+  },
+  {
+    slug: "orbit",
+    name: "Orbit",
+    study: site.orbitCaseStudy,
+    header: { alt: site.orbit.screens.today.alt, file: "orbit-today" },
+    figure: "orbit-map3d",
+    outside: [site.links.orbit, site.links.orbitCode, site.links.orbitTour],
+  },
+] as const;
 
-test("case study: the Bitewise tile opens it, and Back to the work returns to the tile", async ({ browser }) => {
-  const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
-  const page = await ctx.newPage();
-  await page.goto("/");
-  await page.getByRole("link", { name: "Read the case study" }).click();
-  await expect(page).toHaveURL(new RegExp(`${CASE}$`));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bitewise: cheap meals that hit your macros");
-  await page.getByRole("link", { name: "Back to the work" }).click();
-  await expect(page).toHaveURL(/\/#work$/);
-  await expect(page.getByRole("heading", { level: 2, name: "Work", exact: true })).toBeInViewport();
-  // The keyboard carries on from the Work section, not from the top of the page.
-  await page.keyboard.press("Tab");
-  expect(await page.evaluate(() => !!document.activeElement?.closest("#work"))).toBe(true);
-  await ctx.close();
-});
+for (const c of CASES) {
+  const CASE = `/work/${c.slug}`;
+
+  test(`case study (${c.slug}): its tile opens it, and Back to the work returns to the tile`, async ({ browser }) => {
+    const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await page.getByRole("link", { name: `Read the case study of ${c.name}` }).click();
+    await expect(page).toHaveURL(new RegExp(`${CASE}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.study.title);
+    await page.getByRole("link", { name: "Back to the work" }).click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await expect(page.getByRole("heading", { level: 2, name: "Work", exact: true })).toBeInViewport();
+    // The keyboard carries on from the Work section, not from the top of the page.
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest("#work"))).toBe(true);
+    await ctx.close();
+  });
+
+  test(`case study (${c.slug}): loads clean, with its own title, a link preview and no placeholders`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(e.message));
+    const res = await page.goto(CASE);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page).toHaveTitle(c.study.metaTitle);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", c.study.metaTitle);
+    const og = page.locator('meta[property="og:image"]');
+    await expect(og).toHaveAttribute("content", new RegExp(`/work/${c.slug}/opengraph-image`));
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", c.study.ogAlt);
+    const image = await page.request.get(new URL((await og.getAttribute("content"))!, page.url()).pathname);
+    expect(image.status()).toBe(200);
+    expect(image.headers()["content-type"]).toBe("image/png");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(6);
+    expect(await page.locator("body").innerText()).not.toContain("[");
+    await page.waitForTimeout(500);
+    expect(errors).toEqual([]);
+  });
+
+  // The header phone and the figure show the image for the theme on screen, named by their alt.
+  // What each image shows is checked in content/site.test.ts, from the origin in the file.
+  for (const theme of ["light", "dark"] as const) {
+    test(`case study (${c.slug}): the header phone and the figure match the ${theme} theme`, async ({ browser }) => {
+      const ctx = await browser.newContext({ ...DESKTOP, colorScheme: theme });
+      const page = await ctx.newPage();
+      await page.goto(CASE);
+      for (const [alt, file] of [
+        [c.header.alt, c.header.file],
+        [c.study.figure.alt, c.figure],
+      ]) {
+        const shot = page.getByRole("img", { name: alt });
+        await expect(shot).toHaveCount(1);
+        await shot.scrollIntoViewIfNeeded();
+        await expect(shot).toBeVisible();
+        // currentSrc is empty until the browser has picked a source: wait for it.
+        await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(new RegExp(`${file}-${theme}`));
+      }
+      await ctx.close();
+    });
+  }
+
+  test(`case study (${c.slug}): outside links open in a new tab safely, and only the planned ones`, async ({ page }) => {
+    await page.goto(CASE);
+    const links = await page.$$eval("a[target=_blank]", (as) =>
+      as.map((a) => ({ href: a.getAttribute("href"), rel: a.getAttribute("rel"), label: a.getAttribute("aria-label") })),
+    );
+    for (const l of links) {
+      expect(l.href, JSON.stringify(l)).toMatch(/^https:\/\//);
+      expect(l.rel).toBe("noopener noreferrer");
+      expect(l.label ?? "").toMatch(/opens in a new tab/);
+    }
+    // Exactly the planned destinations, nothing missing and nothing else.
+    expect([...new Set(links.map((l) => l.href))].sort()).toEqual([...c.outside].sort());
+  });
+
+  test(`case study (${c.slug}): Back to top stays on the page`, async ({ page }) => {
+    await page.goto(CASE);
+    await page.getByRole("contentinfo").getByRole("link", { name: "Back to top" }).click();
+    await expect(page).toHaveURL(new RegExp(`${CASE}#top$`));
+    await expect(page.locator("h1")).toBeInViewport();
+  });
+}
 
 test("home footer: Work moves the keyboard's starting point to the Work section", async ({ browser }) => {
   const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
@@ -353,72 +453,6 @@ test("home footer: Work moves the keyboard's starting point to the Work section"
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => !!document.activeElement?.closest("#work"))).toBe(true);
   await ctx.close();
-});
-
-test("case study: loads clean, with its own title, a link preview and no placeholders", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  page.on("pageerror", (e) => errors.push(e.message));
-  const res = await page.goto(CASE);
-  expect(res?.status()).toBe(200);
-  await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page).toHaveTitle("Bitewise case study · Dani Kainikkara");
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Bitewise case study · Dani Kainikkara");
-  const og = page.locator('meta[property="og:image"]');
-  await expect(og).toHaveAttribute("content", /\/work\/bitewise\/opengraph-image/);
-  const image = await page.request.get(new URL((await og.getAttribute("content"))!, page.url()).pathname);
-  expect(image.status()).toBe(200);
-  expect(image.headers()["content-type"]).toBe("image/png");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(6);
-  expect(await page.locator("body").innerText()).not.toContain("[");
-  await page.waitForTimeout(500);
-  expect(errors).toEqual([]);
-});
-
-// Round 15: the case study's header phone shows the Today image for the theme on screen, named
-// by its alt. What the image itself shows (details open, Nov 27) is checked in
-// content/site.test.ts, from the origin embedded in the file.
-for (const theme of ["light", "dark"] as const) {
-  test(`case study: the header phone shows Today in ${theme}, named by its alt`, async ({ browser }) => {
-    const ctx = await browser.newContext({ ...DESKTOP, colorScheme: theme });
-    const page = await ctx.newPage();
-    await page.goto(CASE);
-    const shot = page.getByRole("img", { name: site.bitewise.screens.today.alt });
-    await expect(shot).toHaveCount(1);
-    await expect(shot).toBeVisible();
-    // currentSrc is empty until the browser has picked a source: wait for it.
-    await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(new RegExp(`bitewise-today-${theme}`));
-    await ctx.close();
-  });
-}
-
-test("case study: outside links open in a new tab safely, including the two commit links", async ({ page }) => {
-  await page.goto(CASE);
-  const links = await page.$$eval("a[target=_blank]", (as) =>
-    as.map((a) => ({ href: a.getAttribute("href"), rel: a.getAttribute("rel"), label: a.getAttribute("aria-label") })),
-  );
-  for (const l of links) {
-    expect(l.href, JSON.stringify(l)).toMatch(/^https:\/\//);
-    expect(l.rel).toBe("noopener noreferrer");
-    expect(l.label ?? "").toMatch(/opens in a new tab/);
-  }
-  // Exactly the planned destinations, nothing missing and nothing else.
-  expect([...new Set(links.map((l) => l.href))].sort()).toEqual(
-    [
-      "https://trybitewise.vercel.app",
-      "https://github.com/danikcompeng/meal-cost-tracker",
-      "https://github.com/danikcompeng/meal-cost-tracker/blob/main/design/videos/bitewise-demo-light-real-scan.mp4",
-      "https://github.com/danikcompeng/meal-cost-tracker/commit/599293a",
-      "https://github.com/danikcompeng/meal-cost-tracker/commit/8ca92ae",
-    ].sort(),
-  );
-});
-
-test("case study: Back to top stays on the page", async ({ page }) => {
-  await page.goto(CASE);
-  await page.getByRole("contentinfo").getByRole("link", { name: "Back to top" }).click();
-  await expect(page).toHaveURL(new RegExp(`${CASE}#top$`));
-  await expect(page.locator("h1")).toBeInViewport();
 });
 
 for (const [name, opts] of [
@@ -444,6 +478,10 @@ for (const [name, opts] of [
     ["light", "/"],
     ["dark", "/work/bitewise"],
     ["light", "/work/bitewise"],
+    ["dark", "/work/ascend"],
+    ["light", "/work/ascend"],
+    ["dark", "/work/orbit"],
+    ["light", "/work/orbit"],
   ] as const) {
     test(`axe: no serious or critical issues (${path}, ${name}, ${theme})`, async ({ browser }) => {
       const ctx = await browser.newContext({ ...opts, colorScheme: theme, reducedMotion: "reduce" });

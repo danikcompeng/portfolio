@@ -593,8 +593,9 @@ button.text-link {
 
 
 /* ------------------------------------------------------------------------------------------
-   Case study (/work/bitewise): one reading column; the swap phone beside the ranking and the
-   two sections after it at 1024 px and up, after the ranking's text below that.
+   Case studies (/work/bitewise, /work/ascend, /work/orbit): one reading column; the figure
+   beside the hardest decision and the two sections after it at 1024 px and up, after the
+   decision's text below that.
    ------------------------------------------------------------------------------------------ */
 .cs-body {
   display: grid;
@@ -666,7 +667,7 @@ button.text-link {
   .cs-figure {
     --phone-w: min(340px, calc(min(100vw, var(--max)) - 2 * var(--gutter) - clamp(22px, 3vw, 40px) - 38rem - 64px));
     grid-column: 2;
-    grid-row: span 3; /* auto-placed on the ranking's row: it follows it in the source */
+    grid-row: span 3; /* auto-placed on the decision's row: it follows it in the source */
     align-self: start;
   }
 }

@@ -32,7 +32,13 @@ export const links = {
   bitewiseFixFree: "https://github.com/danikcompeng/meal-cost-tracker/commit/599293a",
   bitewiseFixOvernight: "https://github.com/danikcompeng/meal-cost-tracker/commit/8ca92ae",
   ascend: "https://ascend-dk.vercel.app",
+  // The repos (their git remotes; both public, checked 200 on 2026-12-01) and the full tours
+  // on GitHub, the case studies' "Full tour video" like Bitewise's.
+  ascendCode: "https://github.com/danikcompeng/habit-tracker",
+  ascendTour: "https://github.com/danikcompeng/habit-tracker/blob/main/design/videos/ascend-demo-light.mp4",
   orbit: "https://orbit-dk.vercel.app",
+  orbitCode: "https://github.com/danikcompeng/network-crm",
+  orbitTour: "https://github.com/danikcompeng/network-crm/blob/main/design/videos/orbit-demo-light.mp4",
 } as const;
 
 /**
@@ -40,7 +46,7 @@ export const links = {
  * nothing shows or links to it (content/site.test.ts checks the file exists when on).
  */
 export const flags = {
-  /** /work/bitewise (app/work/bitewise/page.tsx), approved by Dani 2026-11-25. */
+  /** The case studies: /work/bitewise (approved 2026-11-25), /work/ascend and /work/orbit (2026-12-01). */
   caseStudy: true,
   /** A resume PDF without the phone number, at public/Dani-Kainikkara-Resume.pdf. */
   resumePdf: false,
@@ -134,6 +140,12 @@ export const ascend = {
   still: {
     alt: "Ascend's Climb screen: altitude 8,763 m, above the clouds, 85 m to Summit, with the climb scrolled up into deep space: pixel planets and stars past the 42,500 m and 45,000 m marks.",
   },
+  // The case study's header phone (public/media/ascend-today-*).
+  screens: {
+    today: {
+      alt: "Ascend's Today screen on the demo account, Fri, Nov 27: the Climb strip at 8,763 m with the balloon above the clouds, then 2 of 5 done, Drink a glass of water and Walk outside done, Read 10 pages and Stretch for 5 minutes still open, each with its last seven days as dots and its streak, or Start today.",
+    },
+  },
   decision: {
     title: "A climb that never slips",
     // habit-tracker plans/habit-tracker.md, Feature 10 rules 1-2 and "Consequences" (at most 150 m a day)
@@ -175,6 +187,13 @@ export const orbit = {
   still: {
     alt: "Orbit's page for Grace Liu, a demo contact: Hardware Engineering Intern at Halcyon Labs, Talking, next follow-up in 5 days, introduced through Elena Marsh, met as Elena's student last year.",
   },
+  // The case study's header phone (public/media/orbit-today-*): a screen neither the tile nor
+  // the hero loop shows.
+  screens: {
+    today: {
+      alt: "Orbit's Today screen on the demo account, Wednesday, November 25: 12 applications sent, 5 in process, 1 offer, then Follow up, 6 due: Isabel Cruz 9 days overdue, Marcus Reid 5, Sam Okafor 2 and Hana Kim 1, each a demo contact with a Log button.",
+    },
+  },
   decision: {
     title: "A map that stays put",
     // network-crm plans/crm.md, Feature 7 plan, Angles ("Pure and deterministic, no force run")
@@ -213,12 +232,27 @@ export const about = {
  */
 export type Part = string | { em: string } | { text: string; href: string };
 
-export const caseStudy = {
+/** A case study page: six sections, and one figure beside the section named in `figure.after`. */
+export type CaseStudy = {
+  slug: "bitewise" | "ascend" | "orbit";
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  /** The link preview's alt text. */
+  ogAlt: string;
+  figure: { after: string; alt: string; caption: string };
+  sections: { id: string; title: string; body: Part[][]; list?: string[] }[];
+};
+
+export const caseStudy: CaseStudy = {
+  slug: "bitewise",
   // README.md:3, "Cheap meals that hit your macros, on repeat"
   title: "Bitewise: cheap meals that hit your macros",
   metaTitle: "Bitewise case study · Dani Kainikkara",
+  ogAlt: "Dani Kainikkara: Bitewise case study. Cheap meals that hit your macros.",
   // public/media/SOURCES.md, bitewise-swap-sheet-*: what the frame shows.
-  swapFigure: {
+  figure: {
+    after: "ranking",
     alt: swapSheetAlt,
     caption: "The swap · captured on the live demo",
   },
@@ -235,13 +269,13 @@ export const caseStudy = {
           { em: "mine" },
           " with the same protein, at the price I actually paid.",
         ],
-      ] as Part[][],
+      ],
     },
     {
       id: "built",
       title: "What I built",
       // README.md:5-6 (home screen), 23-32 (What it does). A list at Dani's request (round 6).
-      body: [["A mobile-first web app you can install on your home screen:"]] as Part[][],
+      body: [["A mobile-first web app you can install on your home screen:"]],
       list: [
         "Today's meals as rings for calories, protein, carbs, fat and water, plus what the day cost.",
         "Recipes with cost and protein per dollar per serving.",
@@ -258,7 +292,7 @@ export const caseStudy = {
         [
           "It works like a spreadsheet sort: protein first, then how many foods you'd have to buy, then cost, then what you've eaten lately. Each column is a coarse group (protein “within 15%”, not exact grams), so later columns still get a say. It's a pure function with its own tests.",
         ],
-      ] as Part[][],
+      ],
     },
     {
       id: "missing",
@@ -270,7 +304,7 @@ export const caseStudy = {
         [
           "A food with no price shows “no price yet”, never $0. A recipe with one unknown sodium value shows a dash and names the food. A number that looks right but quietly leaves something out is worse than no number.",
         ],
-      ] as Part[][],
+      ],
     },
     {
       id: "how",
@@ -289,7 +323,7 @@ export const caseStudy = {
           ".",
         ],
         [`${fmt(bitewise.stats.unitTests)} unit tests cover the maths, validation, ranking and colour contrast.`],
-      ] as Part[][],
+      ],
     },
     {
       id: "next",
@@ -299,7 +333,210 @@ export const caseStudy = {
         [
           "Track purchases, so “foods you have” can mean what's actually in your kitchen, not what you logged this week.",
         ],
-      ] as Part[][],
+      ],
     },
   ],
 };
+
+/**
+ * The Ascend case study (/work/ascend), from Dani's brief of 2026-12-01. Sources are in
+ * ~/Documents/habit-tracker: README.md (R) and plans/habit-tracker.md (P), line numbers at
+ * 687de6d. The problem is Dani's own "why" from his brief; neither file has one. "Claude Code"
+ * is Dani's wording (the brief), not the repo's.
+ */
+export const ascendCaseStudy: CaseStudy = {
+  slug: "ascend",
+  // R:3-4, "your habits carry a balloon up a mountain and into space"
+  title: "Ascend: habits that carry a balloon into space",
+  metaTitle: "Ascend case study · Dani Kainikkara",
+  metaDescription:
+    "How I built Ascend, a habit tracker you press like a physical key: the problem, the Climb, and the rule that a missed day never costs altitude.",
+  ogAlt: "Dani Kainikkara: Ascend case study. Habits that carry a balloon into space.",
+  // public/media/SOURCES.md, ascend-summit-*: what the screenshot shows (the moon is in the
+  // dark one only, so the alt leaves it out).
+  figure: {
+    after: "climb",
+    alt: "Ascend's Climb screen at 8,763 m, above the clouds and 85 m to Summit: the pixel-art balloon at the mountain's snowy top beside the Summit label, the 7,500 m and 8,763 m marks on the ruler, and the Into the clouds band at 10,000 m above.",
+    caption: "The Climb at the Summit · demo account",
+  },
+  sections: [
+    {
+      id: "problem",
+      title: "The problem",
+      // Dani's own words (his brief of 2026-12-01, "Why I built it"); the repo has no "why".
+      body: [
+        [
+          "I wanted a habit tracker for my own self-improvement that feels good to use: pressing a habit like a key, and seeing every day add up into a climb instead of a number that resets.",
+        ],
+      ],
+    },
+    {
+      id: "built",
+      title: "What I built",
+      // P:5 ("Mobile-first, installable to the home screen"); R:24-39 (the features).
+      body: [["A mobile-first web app you can install on your home screen:"]],
+      list: [
+        "Press-and-hold keys: hold a habit to complete it, tap a done one to undo. “Tap to complete” is in Settings for anyone who can't hold.",
+        "A streak and the last seven days as dots on every habit.",
+        "History over 7, 30 or 90 days: completion rate, streaks and a bar per day you can scrub.",
+        "The Climb: a pixel-art balloon your habits carry up a mountain and into space.",
+        "44 px targets, tested contrast, Reduce Motion respected, and holds that work with Space or Enter.",
+      ],
+    },
+    {
+      id: "climb",
+      title: "The hardest decision: the climb",
+      body: [
+        // P:797-798 (derived, never stored; 100 m × share + 50 m for a perfect day), R:48-50
+        // (one rule in Postgres and TypeScript, a test on 200 random histories).
+        [
+          "Altitude is derived from check-ins, never stored, like streaks: each day climbs 100 m times the share of habits done, plus 50 m for a perfect day. The same rule lives in Postgres and in TypeScript, and a test runs both on 200 random histories so they can't drift apart.",
+        ],
+        // P:892, P:898, P:902 (zones), P:917 (space loops), R:31-35 ("no finish line"); the
+        // card: P:842-843 (once per zone, only once the server has the save).
+        [
+          "The balloon rises past the Summit at 8,848 m, through a band of clouds and the stratosphere, and from 20,000 m it's in space, where named zones keep coming and there's no finish line. When a completion lifts you into a new zone, a New zone card says so, but only once the server has the save.",
+        ],
+        // Reviews: P:2298 ("a white pillar"), P:2368 ("a wide flat snowfield"), P:2447 ("a steep
+        // plug"), P:2569 ("a chimney"); the reworks are 10b to 10f (P:870-1049); the result:
+        // P:2672 ("a short, wide Fuji"), P:894 (flat-topped crater at 8,848 m), P:1042 (true scale).
+        [
+          "The mountain took five reworks. Reviews called it a white pillar, a flat snowfield, a steep plug and a chimney before it became a short, wide Fuji with a flat crater at 8,848 m, drawn at the Climb's true scale.",
+        ],
+      ],
+    },
+    {
+      id: "rule",
+      title: "A rule I kept: a missed day never costs altitude",
+      // P:798, P:804 ("Climbs are never negative, so missed days never lose altitude");
+      // R:51-53 (a calendar day, the 23:30 example).
+      body: [
+        [
+          "A day's climb is never negative, so a missed day costs nothing. And a check-in is a calendar day in your time zone, never a timestamp, so 23:30 in Toronto can't land on tomorrow in UTC.",
+        ],
+      ],
+    },
+    {
+      id: "how",
+      title: "How I built it",
+      // R:60-71 (plan; logic-checker for edge cases like midnight and time zones before any
+      // code; code-reviewer, design-critic on screenshots; findings logged). Not "every feature":
+      // plans/portfolio.md section 3, Not claimed (the rename skipped the logic-checker, Features
+      // 5 and 6 had no design-critic). Claude Code: Dani's brief.
+      body: [
+        [
+          "Features started as a written plan, and a logic-checker agent reviewed it for edge cases like midnight and time zones before any code. I built them with Claude Code; a code-reviewer, and a design-critic when a screen changed, checked the result, and I logged their findings and what I did about each.",
+        ],
+      ],
+    },
+    {
+      id: "next",
+      title: "What I'd do next",
+      // Picked from the plan for Dani's brief ("your best pick"): P:395-400 (Arrange; "Drag
+      // can come later on top of the same saving code"), P:1688 ("Drag is deferred").
+      body: [["Drag to reorder habits, on top of the saving code that Arrange already uses."]],
+    },
+  ],
+};
+
+/**
+ * The Orbit case study (/work/orbit), from Dani's brief of 2026-12-01. Sources are in
+ * ~/Documents/network-crm: README.md (R) and plans/crm.md (P), line numbers at b6c8edf. The
+ * problem is Dani's own "why" from his brief, not P:7-10, which names a contact and a company.
+ * "Claude Code" is Dani's wording (the brief), not the repo's.
+ */
+export const orbitCaseStudy: CaseStudy = {
+  slug: "orbit",
+  // R:3-5 ("who introduced you to whom ... with a map of your network at the centre")
+  title: "Orbit: a map of who introduced you to whom",
+  metaTitle: "Orbit case study · Dani Kainikkara",
+  metaDescription:
+    "How I built Orbit, a personal CRM for an internship search: the problem, the map of who introduced whom, and a shared demo that always looks untouched.",
+  ogAlt: "Dani Kainikkara: Orbit case study. A map of who introduced you to whom.",
+  // public/media/SOURCES.md, orbit-map3d-*: what the screenshot shows.
+  figure: {
+    after: "map",
+    alt: "Orbit's 3D map on the demo account: 20 people, 3 introduction chains, with you as a planet in the centre and people on tilted rings joined by lines for who introduced whom; under it the growth slider from Sep 26 to Today and the same network as a list.",
+    caption: "The 3D map · demo account",
+  },
+  sections: [
+    {
+      id: "problem",
+      title: "The problem",
+      // Dani's own words (his brief of 2026-12-01, "Why I built it"), not the plan's Why, which
+      // names a contact (plans/portfolio.md section 3).
+      body: [
+        [
+          "I'm searching for internships and meeting a lot of people. I kept losing track of who I talked to, who introduced me to whom, and when to follow up, so I built a CRM around my own network.",
+        ],
+      ],
+    },
+    {
+      id: "built",
+      title: "What I built",
+      // R:18-32 (the features), R:84 (opens full screen, like an app).
+      body: [["A web app you can install on your home screen:"]],
+      list: [
+        "Today: who to follow up with (overdue, today and the next 7 days) and your application counts.",
+        "A page per person: how you met, who introduced you, notes, applications and a timeline. Logging an interaction takes two taps.",
+        "Every internship application with its status, and an import that reads rows pasted from a spreadsheet.",
+        "The map: your network as a little solar system in 3D that you can turn, zoom and watch grow.",
+        "A shared demo account with 20 people and 15 applications.",
+      ],
+    },
+    {
+      id: "map",
+      title: "The hardest decision: the map",
+      body: [
+        // P:1195-1199 (rings by introduction depth), P:1218-1223 (the branch's angle, sectors
+        // by how many hang below, "a chain stays together and lines are short").
+        [
+          "Each ring is an introduction depth: the people I met myself on the inner ring, the people they introduced on the next. A person sits at their branch's angle, and each branch gets room for everyone below it, so a chain stays together and its lines stay short.",
+        ],
+        // P:932-942 (2D: a radial tree settled by a short, fixed d3-force run), P:1901 (same on
+        // one device), P:1218-1223 ("Pure and deterministic, no force run"), P:1270-1273 and
+        // P:1392-1396 (no WebGL: the 2D map).
+        [
+          "The first map was flat, settled by a short, fixed physics run, so the same network drew the same picture on one device. In 3D I dropped the physics: every position is plain maths, so the 3D map always draws the same. Without WebGL it falls back to the flat map.",
+        ],
+      ],
+    },
+    {
+      id: "rule",
+      title: "A rule I kept: the demo always looks untouched",
+      // R:31-32 (shared, "put back fresh for each visitor"), P:273-274 (relative to the
+      // visitor's today), P:284-288 (over an hour old, an earlier day), P:532-537 (changed since
+      // the seed; "a visitor who deletes five people leaves the next visitor a whole network").
+      body: [
+        [
+          "The demo is one shared account, so anyone can change it. When a visitor signs in, it's put back fresh, dated from their today, if it's over an hour old, from an earlier day, or changed since. A visitor who deletes five people still leaves the next visitor a whole network.",
+        ],
+      ],
+    },
+    {
+      id: "how",
+      title: "How I built it",
+      // R:72-76, P:50, P:90-92 (plan, logic-checker, code-reviewer and design-critic, findings
+      // logged under Reviews). Not "every feature": plans/portfolio.md section 3, Not claimed (the
+      // rename to Orbit skipped the logic-checker). Claude Code: Dani's brief.
+      body: [
+        [
+          "Features started as a written plan, and a logic-checker agent reviewed it before any code. I built them with Claude Code; a code-reviewer, and a design-critic when a screen changed, checked the result, and their findings and what I did about each are logged in the plan.",
+        ],
+      ],
+    },
+    {
+      id: "next",
+      title: "What I'd do next",
+      // P:78-79 ("Later: an MCP server so Claude can answer ... (read-only first)").
+      body: [
+        [
+          "An MCP server, so Claude can answer “who haven't I followed up with in 2 weeks?” and draft messages, read-only first.",
+        ],
+      ],
+    },
+  ],
+};
+
+/** Every case study, by slug. */
+export const caseStudies = { bitewise: caseStudy, ascend: ascendCaseStudy, orbit: orbitCaseStudy } as const;

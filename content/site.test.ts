@@ -113,6 +113,29 @@ describe("content rules", () => {
       expect(text).toContain("2026-11-27");
     }
     expect(site.bitewise.screens.today.alt).toMatch(/details open.*1,274 of 2,200 kcal/);
+    // The Ascend and Orbit case studies' screens (round 17): each file is the capture its alt
+    // describes, so swapping one breaks this before it breaks the alt.
+    for (const [file, from, alt] of [
+      ["ascend-today", "feature-10/today-", site.ascend.screens.today.alt],
+      ["ascend-summit", "feature-10/climb-", site.ascendCaseStudy.figure.alt],
+      ["orbit-today", "feature-4/today-", site.orbit.screens.today.alt],
+      ["orbit-map3d", "feature-7/live-map-", site.orbitCaseStudy.figure.alt],
+    ] as const) {
+      for (const theme of ["light", "dark"]) expect(origin(join(dir, `${file}-${theme}.png`)), file).toContain(`${from}${theme}.png`);
+      expect(alt.length, file).toBeGreaterThan(40);
+    }
+  });
+
+  // Each case study is built the same way: six sections, and its figure beside one of them.
+  it("every case study has six sections and its figure after one of them", () => {
+    for (const [slug, study] of Object.entries(site.caseStudies)) {
+      expect(study.slug, slug).toBe(slug);
+      expect(study.sections, slug).toHaveLength(6);
+      expect(study.sections.map((s) => s.id), slug).toContain(study.figure.after);
+      expect(new Set(study.sections.map((s) => s.id)).size, slug).toBe(6);
+      // The figure spans its section and the two after it (globals.css, .cs-figure).
+      expect(study.sections.findIndex((s) => s.id === study.figure.after), slug).toBeLessThanOrEqual(3);
+    }
   });
 
   it("links only over https (or mailto / same-site)", () => {
@@ -146,7 +169,9 @@ describe("content rules", () => {
     };
     if (site.flags.resumePdf) expect(pub(site.resumeHref)).toBe(true);
     if (site.flags.headshot) expect(pub(site.headshotSrc)).toBe(true);
-    if (site.flags.caseStudy) expect(existsSync(join(process.cwd(), "app/work/bitewise/page.tsx"))).toBe(true);
+    if (site.flags.caseStudy)
+      for (const slug of Object.keys(site.caseStudies))
+        expect(existsSync(join(process.cwd(), `app/work/${slug}/page.tsx`)), slug).toBe(true);
   });
 
   // A quick guard for content/site.ts; scripts/check-built-html.mjs is the real check, on

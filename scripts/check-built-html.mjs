@@ -2,7 +2,7 @@
 // anything a visitor or a screen reader gets: the visible text of a prerendered page, or the
 // alt, aria-label, title, placeholder and meta content attributes. Scripts and styles are
 // ignored, since the framework's own payloads are full of brackets. The home page and the
-// case study must be among the pages checked (REQUIRED).
+// case studies must be among the pages checked (REQUIRED).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, basename } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -58,6 +58,8 @@ const ROOTS = [".next/server", ".vercel/output"];
 const REQUIRED = [
   { source: "app/page.tsx", html: "index.html" },
   { source: "app/work/bitewise/page.tsx", html: "bitewise.html" },
+  { source: "app/work/ascend/page.tsx", html: "ascend.html" },
+  { source: "app/work/orbit/page.tsx", html: "orbit.html" },
 ];
 
 function main() {

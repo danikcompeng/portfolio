@@ -2,6 +2,10 @@
 // listed in public/media/SOURCES.md.
 import ascendClimbDark from "@/public/media/ascend-climb-dark.png";
 import ascendClimbLight from "@/public/media/ascend-climb-light.png";
+import ascendSummitDark from "@/public/media/ascend-summit-dark.png";
+import ascendSummitLight from "@/public/media/ascend-summit-light.png";
+import ascendTodayDark from "@/public/media/ascend-today-dark.png";
+import ascendTodayLight from "@/public/media/ascend-today-light.png";
 import ascendPosterDark from "@/public/media/ascend-loop-poster-dark.png";
 import ascendPosterLight from "@/public/media/ascend-loop-poster-light.png";
 import loopPosterDark from "@/public/media/bitewise-loop-poster-dark.png";
@@ -14,6 +18,10 @@ import swapSheetDark from "@/public/media/bitewise-swap-sheet-dark.png";
 import swapSheetLight from "@/public/media/bitewise-swap-sheet-light.png";
 import todayDark from "@/public/media/bitewise-today-dark.png";
 import todayLight from "@/public/media/bitewise-today-light.png";
+import orbitTodayDark from "@/public/media/orbit-today-dark.png";
+import orbitTodayLight from "@/public/media/orbit-today-light.png";
+import orbitMap3dDark from "@/public/media/orbit-map3d-dark.png";
+import orbitMap3dLight from "@/public/media/orbit-map3d-light.png";
 import orbitPersonDark from "@/public/media/orbit-person-dark.png";
 import orbitPersonLight from "@/public/media/orbit-person-light.png";
 import orbitPosterDark from "@/public/media/orbit-loop-poster-dark.png";
@@ -101,3 +109,9 @@ export const demos: Record<"bitewise" | "ascend" | "orbit", Demo> = {
 
 /** The case study's swap: the sheet opened with the page unscrolled, so the screen's top is intact. */
 export const swapSheet = { dark: swapSheetDark, light: swapSheetLight };
+
+/** The Ascend and Orbit case studies: a header phone and a figure each (public/media/SOURCES.md). */
+export const caseShots = {
+  ascend: { header: { dark: ascendTodayDark, light: ascendTodayLight }, figure: { dark: ascendSummitDark, light: ascendSummitLight } },
+  orbit: { header: { dark: orbitTodayDark, light: orbitTodayLight }, figure: { dark: orbitMap3dDark, light: orbitMap3dLight } },
+} as const;

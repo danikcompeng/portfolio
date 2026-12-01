@@ -22,14 +22,15 @@ canvas; the sections below follow it.
    https://orbit-dk.vercel.app). Each has one line, its numbers, one
    decision, Open [app], Demo video (the full tour in an on-page dialog,
    starting after the login) and a cropped phone with a theme-matched
-   still of a screen its hero loop doesn't show. Bitewise also links its
-   case study. No budget tracker. Anything I still have to supply
+   still of a screen its hero loop doesn't show, and Read the case
+   study. No budget tracker. Anything I still have to supply
    (photos, resume) stays hidden behind a flag in content/site.ts; no
    [BRACKETS] in production.
 4. About: TMU Computer Engineering (the club and guitar lines were
    dropped on 2026-12-01). Engineering work and school only. Resume PDF, GitHub
    (danikcompeng), LinkedIn, email. No phone number.
-5. Case study page /work/bitewise (live).
+5. Case study pages /work/bitewise, /work/ascend and /work/orbit (live),
+   all built from one component.
 
 No "How I build" section and no pinned Bitewise story: both were removed
 on 2026-11-27 (plans/portfolio.md, rounds 10 and 11).

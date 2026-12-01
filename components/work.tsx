@@ -59,6 +59,16 @@ function TileStill({ image, alt }: { image: { dark: StaticImageData; light: Stat
   );
 }
 
+/** Every tile's last link: its case study (round 17). The name tells the three apart, like "Demo video of Orbit". */
+function CaseStudyLink({ slug, name }: { slug: string; name: string }) {
+  if (!flags.caseStudy) return null;
+  return (
+    <PageLink href={`/work/${slug}`} className="text-link press" aria-label={`Read the case study of ${name}`}>
+      Read the case study
+    </PageLink>
+  );
+}
+
 function Decision({ title, body }: { title: string; body: string }) {
   return (
     <div>
@@ -110,12 +120,7 @@ export function Work() {
           <div className={tileLinksClass}>
             <OutLink href={links.bitewise}>Open Bitewise</OutLink>
             <DemoVideo name={bitewise.name} demo={demos.bitewise} />
-            {/* Bitewise's case study (Dani's call: the one extra link, round 11). */}
-            {flags.caseStudy ? (
-              <PageLink href="/work/bitewise" className="text-link press">
-                Read the case study
-              </PageLink>
-            ) : null}
+            <CaseStudyLink slug="bitewise" name={bitewise.name} />
           </div>
           <TileStill image={stills.bitewise} alt={bitewise.still.alt} />
         </Reveal>
@@ -143,6 +148,7 @@ export function Work() {
           <div className={tileLinksClass}>
             <OutLink href={links.ascend}>Open Ascend</OutLink>
             <DemoVideo name={ascend.name} demo={demos.ascend} />
+            <CaseStudyLink slug="ascend" name={ascend.name} />
           </div>
           <TileStill image={stills.ascend} alt={ascend.still.alt} />
         </Reveal>
@@ -168,6 +174,7 @@ export function Work() {
           <div className={tileLinksClass}>
             <OutLink href={links.orbit}>Open Orbit</OutLink>
             <DemoVideo name={orbit.name} demo={demos.orbit} />
+            <CaseStudyLink slug="orbit" name={orbit.name} />
           </div>
           <TileStill image={stills.orbit} alt={orbit.still.alt} />
         </Reveal>

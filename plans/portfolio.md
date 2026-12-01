@@ -697,6 +697,44 @@ No test asserted the old wording. New smoke test at 390 and 1440: stats and link
 left-aligned, evenly spaced, phones level at 1440. 54 unit tests, 75 Playwright checks, bracket
 check; screenshots in `docs/screenshots/round-16`.
 
+## Round 17: case studies for Ascend and Orbit (2026-12-01)
+
+Dani's brief (in chat): /work/ascend and /work/orbit built exactly like /work/bitewise (same
+layout, header phone, a second screen beside the right section, light and dark), the same six
+sections in his voice, sources from each repo's README and plan, real screenshots, and "Read the
+case study" on every tile in the same stacked position.
+1. **One page component.** `components/case-study.tsx` is the Bitewise page pulled out
+   (`CaseStudyPage`); all three routes pass it their study, tile colour, numbers, links and two
+   screens. Bitewise renders as before (round-16 and round-17 first viewports pixel-identical).
+2. **Content** in `content/site.ts` (`ascendCaseStudy`, `orbitCaseStudy`, typed `CaseStudy`),
+   every claim with a README (R) or plan (P) line in a comment. Sources at habit-tracker
+   `687de6d` and network-crm `b6c8edf`. The problem is Dani's own "why" from his overhaul brief:
+   neither repo states one for Ascend, and Orbit's plan Why names a contact (section 3).
+   "Claude Code" in How I built it is Dani's wording; neither repo names it.
+3. **Cut or corrected while writing:** Orbit's 2D map *did* use a short, fixed d3-force run,
+   so the page says so and keeps "no physics" for 3D only; the demo is reseeded at sign-in when
+   stale or changed (no cron, no copy per visitor); "every feature" had all three reviewers is
+   not claimed (section 3); the New zone card appears on a completion, not on any arrival.
+4. **Screens** (provenance embedded, `SOURCES.md`): Ascend: Today with the Climb strip
+   (header), the Climb at the Summit (beside the climb). Orbit: Today (header), the 3D map on
+   the production site (beside the map). Neither repeats its home tile's still.
+5. **Links:** each page has Try the live demo, Code on GitHub (the repos' remotes, public,
+   200) and Full tour video (the tour on GitHub, as the README links it). Every tile ends with
+   "Read the case study" (named "Read the case study of <App>").
+6. **Link previews** `app/work/{ascend,orbit}/opengraph-image.tsx`, the app's colour only.
+7. **Headings** that wrap break at the colon (the part after it is one inline-block).
+
+Checks: unit tests (case studies have six sections, the figure's section leaves room for its
+span, each new screen's file is the capture its alt describes), Playwright for all three pages
+(tile opens it, title and link preview, theme-matched screens, planned outside links only,
+Back to top, axe at 390 and 1440 in light and dark), bracket check on 8 pages; screenshots in
+`docs/screenshots/round-17`.
+
+Reviews: code-reviewer (High: the "every feature" claim; Medium: the plan's Why, no plan
+entry; Low: two alts, the New zone wording, two absolutes, SOURCES.md) and design-critic
+(Medium: a clipped zone chip and two screens repeating the tiles; Low: long h1s, heading
+breaks, captions): all fixed as above.
+
 ## Reviews
 
 ### Plan review, logic-checker (2026-11-25)
