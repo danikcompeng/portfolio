@@ -103,6 +103,9 @@ test("the heading outline: the name, About, Skills' six groups, Work's three app
 
 test("the home link preview: its own image, alt and the hero line as description", async ({ page }) => {
   await page.goto("/");
+  // The title matches the hero line (round 20).
+  await expect(page).toHaveTitle(`${site.hero.name} · Computer Engineering student, full-stack apps`);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", `${site.hero.name} · Computer Engineering student, full-stack apps`);
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", site.hero.line);
   await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /^Dani Kainikkara: I design, build and test apps end to end\./);
   const og = page.locator('meta[property="og:image"]');

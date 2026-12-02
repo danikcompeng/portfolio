@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 // The production address isn't chosen yet; on Vercel this env var holds it.
 const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
-const title = `${hero.name} · Computer Engineering student, apps end to end`;
+const title = `${hero.name} · Computer Engineering student, full-stack apps`;
 
 export const metadata: Metadata = {
   metadataBase: productionHost ? new URL(`https://${productionHost}`) : undefined,

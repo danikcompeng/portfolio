@@ -12,7 +12,7 @@ projects, and the apps in the order Ascend, Orbit, Bitewise.
    (page order, like the side navigator); theme toggle; Resume once the
    PDF exists. Fits at 360 px.
 2. Hero: my name, one line ("Computer Engineering student at Toronto
-   Metropolitan University. I design, build and test apps end to end."),
+   Metropolitan University. I design, build and ship full-stack apps."),
    small links: GitHub, LinkedIn. No phones.
 3. About: a short bio (TMU Computer Engineering, hardware and software,
    what I build, the internships I want). Engineering work and school

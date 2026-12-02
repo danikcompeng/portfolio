@@ -60,7 +60,7 @@ export const headshotSrc = "/media/headshot.jpg";
 /** The hero (round 18): the name, one line in Dani's words, and small links. */
 export const hero = {
   name: "Dani Kainikkara",
-  line: "Computer Engineering student at Toronto Metropolitan University. I design, build and test apps end to end.",
+  line: "Computer Engineering student at Toronto Metropolitan University. I design, build and ship full-stack apps.",
 };
 
 /** The swap sheet, opened on the live demo: the case study's figure. */
