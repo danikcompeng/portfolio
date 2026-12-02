@@ -72,9 +72,9 @@ export const bitewise = {
   // What it's for. A product line, not the README's one-liner (design-critic and finish
   // review 1). Dani's own words in the career notes: "Macro tracking comes first, cost second."
   line: "A meal tracker for the cheap meals I actually repeat: macros first, cost second.",
-  // Why I built it: Dani's draft (his brief of 2026-12-01), scoped at his OK to "None of the
-  // apps I tried", as README.md:20 has it (logic-checker, round 18).
-  why: "I live on my own and repeat a few cheap meals that hit my protein. None of the apps I tried tracked macros and what my food actually costs together, or let me swap a meal I'm sick of for another of mine.",
+  // Why I built it: Dani's draft (his brief of 2026-12-01), scoped at his OK to "No app I
+  // tried", as README.md:20 has it (logic-checker, round 18); reworded by Dani 2026-12-02.
+  why: "I live on my own and eat the same few cheap, high-protein meals. No app I tried showed my macros and what my food costs in one place, or let me swap a meal I'm tired of for another one of mine.",
   // Built with: meal-cost-tracker package.json (next, @supabase/supabase-js, tailwindcss,
   // barcode-detector); lib/barcode-reader.ts uses barcode-detector's ponyfill, which reads
   // barcodes with ZXing compiled to WebAssembly (zxing-wasm). Checked 2026-12-01.
@@ -297,10 +297,11 @@ export const caseStudy: CaseStudy = {
     {
       id: "problem",
       title: "The problem",
-      // README.md:16-19 (Why)
+      // README.md:16-19 (Why); the opening and "tired of" match the home page's "Why I built it",
+      // as Dani edited it (2026-12-02).
       body: [
         [
-          "I live on my own and repeat a few cheap meals that hit my protein. Calorie trackers don't know what food costs, and meal planners suggest recipes with ingredients I don't have. I wanted one screen with macros and money, and a way to swap a meal I'm sick of for another of ",
+          "I live on my own and eat the same few cheap, high-protein meals. Calorie trackers don't know what food costs, and meal planners suggest recipes with ingredients I don't have. I wanted one screen with macros and money, and a way to swap a meal I'm tired of for another one of ",
           { em: "mine" },
           " with the same protein, at the price I actually paid.",
         ],
