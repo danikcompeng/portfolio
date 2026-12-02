@@ -16,7 +16,7 @@ export function About() {
           </div>
         ) : null}
         <div className={flags.headshot ? "lg:col-span-8" : "lg:col-span-12"}>
-          <h2 id="about-title" className="t-section">
+          <h2 id="about-title" tabIndex={-1} className="t-section">
             {about.title}
           </h2>
           <div className="t-lead mt-6 max-w-[40rem] space-y-4">
@@ -33,7 +33,7 @@ export function About() {
 export function Contact() {
   return (
     <section id="contact" className="section contact mx-auto max-w-[var(--max)] px-[var(--gutter)]" aria-labelledby="contact-title">
-      <h2 id="contact-title" className="t-section">
+      <h2 id="contact-title" tabIndex={-1} className="t-section">
         Contact
       </h2>
       <p className="t-lead mt-4 max-w-[34rem] text-ink-muted">The quickest way to reach me is email.</p>

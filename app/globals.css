@@ -881,3 +881,160 @@ html[data-dialog] .project-media::before {
   }
 }
 
+
+/* ------------------------------------------------------------------------------------------
+   Side section navigator (plans/portfolio.md, round 19): ticks in the right gutter, the
+   current one longer and lit in its section's colour (an app's accent, else ink). On hover or
+   focus it opens leftward into a labelled panel. Rows are 44 px in both states, so the row
+   under the pointer never moves as it opens; collapsed it is 26 px wide, centred in the gutter.
+   Pointer devices from 768 px, in windows at least 480 px tall (else the top nav covers it).
+   ------------------------------------------------------------------------------------------ */
+.snav {
+  --snav-w: 26px;
+  --snav-right: max(4px, calc((var(--gutter) - var(--snav-w)) / 2));
+  --tick: var(--ink);
+  /* Inactive ticks: 3:1 or more against the stage (WCAG 1.4.11), quieter in dark. */
+  --tick-dim: light-dark(color-mix(in oklch, var(--ink-muted) 75%, transparent), color-mix(in oklch, var(--ink-muted) 60%, transparent));
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  right: var(--snav-right);
+  translate: 0 -50%;
+}
+@media (hover: none), (max-width: 767px), (max-height: 479px) {
+  .snav {
+    display: none;
+  }
+}
+.snav ol {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.snav-list {
+  position: relative;
+}
+/* The open panel is drawn behind the rows and reaching past them, so opening it moves nothing
+   (only the labels grow to the left). It grows out of the tick column, it takes no pointer
+   (closed it would catch hovers inside the content column at 768 px), and it is nearly opaque
+   with a slight glass, so its labels stay legible over a phone. */
+.snav-list::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px calc(-1 * min(12px, var(--snav-right) - 2px)) -6px -16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  background: color-mix(in oklch, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(0 0 0 calc(100% - 40px) round var(--r-2));
+  transition:
+    opacity var(--dur-ui) var(--ease-out),
+    clip-path var(--dur-ui) var(--ease-out);
+}
+.snav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 24px;
+  height: 44px;
+  border-radius: 8px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: background-color var(--dur-press) var(--ease-out);
+}
+/* The ring stays inside the panel's hairline. */
+.snav-link:focus-visible {
+  outline-offset: -2px;
+}
+.snav-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  translate: 6px 0;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  transition:
+    max-width var(--dur-ui) var(--ease-out),
+    opacity var(--dur-ui) var(--ease-out),
+    translate var(--dur-ui) var(--ease-out),
+    padding var(--dur-ui) var(--ease-out);
+}
+/* Every tick in one 24 px slot at the right, so the labels share one edge. */
+.snav-slot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  width: 24px;
+}
+.snav-tick {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--tick-dim);
+  transition:
+    width var(--dur-ui) var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out);
+}
+.snav-sub .snav-tick {
+  width: 8px;
+}
+[data-accent="bw"] {
+  --tick: var(--bw-accent);
+}
+[data-accent="as"] {
+  --tick: var(--as-accent);
+}
+[data-accent="or"] {
+  --tick: var(--or-accent);
+}
+/* Only the current tick is lit: longer, in its colour. */
+.snav-link[aria-current] .snav-tick {
+  width: 24px;
+  background: var(--tick);
+}
+
+/* Open: the panel grows out of the tick column; the labels slide in, left-aligned, with the
+   three apps indented under Projects. The current row is in its colour; a hovered row gets a
+   faint fill. */
+.snav[data-open] .snav-list::before {
+  opacity: 1;
+  clip-path: inset(0 round var(--r-2));
+}
+.snav[data-open] .snav-label,
+.snav:not([data-hydrated]):is(:hover, :focus-within) .snav-label {
+  max-width: 5.5rem;
+  opacity: 1;
+  translate: 0 0;
+  padding-right: 14px;
+}
+.snav[data-open] .snav-link {
+  padding-left: 8px;
+}
+.snav[data-open] .snav-sub .snav-label {
+  padding-left: 12px;
+}
+.snav[data-open] .snav-link:hover {
+  background: var(--line);
+}
+.snav-link:hover .snav-label,
+.snav-link[data-lit] .snav-label {
+  color: var(--ink);
+}
+.snav-link[aria-current] .snav-label {
+  color: var(--tick);
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snav-list::before,
+  .snav-link,
+  .snav-label,
+  .snav-tick {
+    transition: none;
+  }
+}

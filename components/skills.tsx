@@ -5,7 +5,7 @@ import { skills } from "@/content/site";
 export function Skills() {
   return (
     <section id="skills" className="section mx-auto max-w-[var(--max)] px-[var(--gutter)]" aria-labelledby="skills-title">
-      <h2 id="skills-title" className="t-section">
+      <h2 id="skills-title" tabIndex={-1} className="t-section">
         Skills
       </h2>
       <div className="skills">

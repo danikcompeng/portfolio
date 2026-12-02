@@ -912,6 +912,157 @@ Commits: `44a5c66` (structure), `06e8f77` (the look and review fixes), then docs
 - **Impeccable finish review:** fix (two material fixes: the hidden glows, a label stacked on the decision title), both applied. Verdict pass: both resolved, no material regressions, **ship** (for the two scored fixes, not a fresh full review). Its remaining notes, not owed this round: the grow motion is unreviewed by the motion reviewer; Skills, About and Contact carry no depth device; a headless capture shows the scrollbar gutter as a bare strip at the right edge (real scrollbars cover it).
 - **Checks:** 61 unit tests; 96 Playwright checks on the home page, case studies and videos (plus 16 screenshot runs); bracket check on 8 pages; `impeccable detect`: 7 advisory colour notes only (the new DESIGN.md covers them). Screenshots in `docs/screenshots/round-18`.
 
+## Round 19: side section navigator (2026-12-01, plan)
+
+Dani's brief (in chat): a scroll spy on the home page's right edge: ticks for Intro, Projects
+(Bitewise, Ascend, Orbit as smaller sub-ticks), Skills, About, Contact; the current one longer
+and lit in its section's colour; it expands on hover or focus into a small labelled panel;
+click scrolls there, updates the hash and focuses the heading; on phones a compact version.
+
+### Behaviour
+
+> Superseded in part: see "Round 19: as built" below (the click scrolls itself, rows stay 44 px, hidden on touch and below 768 px, a 92% panel, Esc wherever focus is).
+
+- **Markup:** `components/section-nav.tsx` (client), on the home page only. It is a `<nav aria-label="Sections">` with an
+  `<ol>` of real links (`#top`, `#work`, `#bitewise`, `#ascend`, `#orbit`, `#skills`, `#about`,
+  `#contact`); Projects' three apps nested as a sub-list. `aria-current="location"` on the
+  current link (one at a time; Projects itself is lit, not current, while one of its apps is).
+- **Current section (IntersectionObserver):**
+  - Each section is observed against the top 40% of the viewport (`rootMargin: 0 0 -60% 0`).
+    The current one is the *last* in page order that is inside that band, so a section becomes
+    current once its top passes 40% down the screen. A clicked section, scrolled to the top
+    (under the nav), is in the band, and its predecessor's tail never outranks it.
+  - The very bottom: a second observer on the footer. Once it is wholly in view, Contact is
+    current, even if Contact never reaches the band.
+  - On load with a `#hash` the browser scrolls first, and the observers' first callback sets it.
+- **Click:** the link's own default does the scroll and the hash: smooth via the page's
+  existing `scroll-behavior`, instant under Reduce Motion. The handler marks the section
+  current at once, focuses its heading (`tabIndex={-1}`, `preventScroll`), and on touch
+  collapses the panel.
+- **Collapsed (pointer devices, 768 px and up):**
+  - Fixed to the right edge, vertically centred, inside the right gutter, so it never covers
+    text or a phone: 32 px wide at most, against a gutter of 38 px at 768 and 80 px at 1440.
+    From 1100 px the right-hand phones end at the content edge, so they stay clear too.
+  - One short tick per item: 12 px for a section, 8 px for an app. The current tick is 24 px,
+    in its colour (the app's accent; ink for Intro, Skills, About, Contact). The rest are
+    `--line-strong`.
+- **Expanded (pointer devices):**
+  - Opens on `pointerenter` or `focusin`, and closes 200 ms after `pointerleave` or a `focusout`
+    that leaves the nav, so it doesn't flicker.
+  - It grows leftward into a panel: each row shows its label in mono 0.8125rem beside its tick,
+    and rows grow from 16 to 44 px tall (44 px targets).
+  - The panel has a hairline border, a `--r-2` radius and a slight glass: the stage at 72% with
+    `backdrop-filter: blur(12px)`. The current row is in ink, the others muted.
+  - Esc closes it and returns focus to the page.
+- **Touch, or narrower than 768 px (`(hover: none), (max-width: 767px)`):**
+  - A slim strip: a button 20 px wide (the gutter at 390) and 168 px tall at the right edge,
+    vertically centred, drawing the same ticks at 4 to 10 px.
+  - It carries `aria-label="Sections"` and `aria-expanded`. A tap opens the panel; tapping a
+    link scrolls there and closes it, and so does a tap outside or Esc. Nothing sits in the
+    content column, and the Demo video buttons are on the left.
+  - If a review finds the strip unclean, the fallback is to hide it below 768 px and log why.
+- **Reduce Motion:** no width, height or opacity transitions, and instant scrolling.
+- **Demo video:** while it's open, the page (nav included) sits under the modal's backdrop,
+  so nothing changes.
+- **No new libraries.**
+
+### Tests (e2e/sections.e2e.ts)
+
+- Clicking each item (at 1440, expanded by hover) scrolls its section into view, sets the
+  hash, marks it `aria-current`, and moves focus to its heading.
+- Scrolling with the wheel or `scrollIntoView` to each section updates the current item;
+  the very bottom gives Contact.
+- Loading `/#orbit` marks Orbit current. `/#contact` marks Contact.
+- Hover expands it (labels visible, 44 px rows); leaving collapses it after the delay; Tab
+  into it expands it; Esc collapses it.
+- 390: the strip is 20 px wide or less, inside the gutter, and overlaps no text, phone or
+  button (checked against the boxes of every link, button and phone it could cover).
+  Tapping it expands the list; tapping Skills scrolls there and collapses it.
+- 1440 and 768: collapsed, it overlaps no text and no phone.
+- axe stays clean. Reduce Motion: no transitions on it.
+- Screenshots: collapsed and expanded, at 1440 and 390, light and dark
+  (`docs/screenshots/round-19`).
+
+### Round 19: as built, after the logic-checker (2026-12-01)
+
+Logic-checker: ready after fixes. What changed from the plan above:
+- **Rows stay 44 px tall, collapsed and open.** Rows growing from 16 to 44 px around a centred
+  anchor moved the row under the pointer (pointing at Intro would open onto Bitewise). Only
+  the width grows now, leftward. The open panel is drawn on a pseudo-element behind the rows,
+  so its padding moves nothing either. Collapsed it is 26 px wide (24 px targets, WCAG 2.5.8).
+- **Hidden on touch and below 768 px (the brief's fallback).** A strip that fits the 20 px
+  gutter at 390 can't be a 44 px target. On a landscape phone the open panel doesn't fit under
+  the header, and on an iPad the gutter has no room for one. The top nav (Work, Skills, About)
+  covers those screens.
+- **A click scrolls itself.** It calls `preventDefault`, then `pushState` (`replaceState` for
+  the same hash), then `scrollIntoView` (smooth, or instant under Reduce Motion), then focuses
+  the heading. The browser's own fragment navigation was clearing that focus.
+- **The clicked section is held as current until the visitor scrolls** (wheel, touch or
+  scroll keys). So a smooth scroll doesn't ripple through the sections it passes, and on a tall
+  screen the bottom rule doesn't override a click on About. A `#hash` on load is held the same
+  way.
+- **Projects scrolls to the work, makes Bitewise current and focuses Bitewise's heading.** The
+  sr-only "Work" heading would hide focus.
+- **Hover and focus are tracked separately.** Hover waits 80 ms before opening, so crossing
+  it on the way to the scrollbar doesn't open it, and closes 200 ms after the pointer leaves.
+  Esc dismisses it until the pointer or focus leaves.
+- **The panel is the stage at 92% with a 12 px blur,** so labels stay legible over a phone.
+  Inactive ticks are muted ink at 75%: 3:1 or more in both themes.
+- **Nothing is current until the first measurement** (the server can't know the hash).
+- **Last in the Tab order** (after the footer). Each click adds a history entry, like the top
+  nav's anchors.
+- **Geometry, corrected:** the gutter at 1440 is 72 px (5vw) and the content edge is 152 px from
+  the viewport edge; at 768 the collapsed nav clears the content by about 6 px (tested with 5 px
+  left for a focus ring).
+
+Checks: 24 navigator tests (`e2e/sections.e2e.ts`):
+- each item's click (hash, in view, current, focused heading);
+- a smooth click with no ripple;
+- a tall screen (About clicked and loaded);
+- scrolling and the bottom;
+- four `#hash` loads;
+- the keyboard alone;
+- the row under the pointer unchanged on opening;
+- x-range clearance at 1440, 1100 and 768;
+- hidden at 390 and on a touch tablet, with the top nav reaching Skills;
+- no transitions under Reduce Motion.
+
+The full smoke and video suites pass (120 in all with the navigator), the bracket check runs
+on 8 pages, and axe is clean. Screenshots are in `docs/screenshots/round-19`
+(`07-sections-collapsed`, and `08-sections-open` at 1440; at 390 the one capture shows it hidden).
+
+Reviews (round 19):
+- **Code-reviewer:** ship after fixes. Done:
+  - the held section now lasts only through the click's own scroll (`scrollend`, or 150 ms
+    without a scroll event); after that, any scroll, Back, Forward or a hash change hands back
+    to the observer;
+  - a malformed `#hash` no longer throws (compared raw, never decoded);
+  - the closed panel no longer catches the pointer at 768;
+  - Esc closes it wherever focus is (WCAG 1.4.13), and a dismissal lasts until both pointer and
+    focus have left (focus arriving from outside clears it);
+  - hidden in windows under 480 px tall;
+  - labels show on hover or focus without JS;
+  - headings keep the global focus ring (the stray `outline-none` removed);
+  - the plan's first Behaviour list is marked superseded;
+  - new tests for each.
+- **Also found while testing:** on a tall screen at the very top, Bitewise's heading was already
+  in the band. While the whole intro is in view, Intro is current (a top rule, mirroring the
+  bottom one).
+- **Design-critic:** ship after fixes. Done:
+  - only the current tick is lit; Projects just brightens its label while one of its apps is
+    current;
+  - the current row's label is in its colour at weight 500, and a hovered row gets a faint fill;
+  - ticks sit in one 24 px slot, so the labels share an edge and the apps indent under Projects;
+  - the panel grows out of the tick column (clip-path), with even padding;
+  - the focus ring sits inside the panel;
+  - quieter dark ticks;
+  - the glass at 88% with `blur(14px) saturate(1.4)`.
+  Left as is: the name "Projects" (Dani's word; the top nav says Work); last in the Tab order,
+  so its eight stops don't come before the content.
+
+Checks: 29 navigator tests, 125 Playwright checks in all with the smoke and video suites, 61 unit
+tests, the bracket check on 8 pages. Screenshots in `docs/screenshots/round-19`.
+
 ## Reviews
 
 ### Plan review, logic-checker (2026-11-25)

@@ -124,7 +124,7 @@ function Project({ app, first }: { app: App; first: boolean }) {
   return (
     <article id={slug} className={`project project-${id}`} aria-labelledby={`${id}-title`}>
       <header className="project-head">
-        <h3 id={`${id}-title`} className="t-section">
+        <h3 id={`${id}-title`} tabIndex={-1} className="t-section">
           {name}
         </h3>
         <p className="t-lead mt-3 max-w-[34rem] text-balance">{app.line}</p>
@@ -194,7 +194,7 @@ export function Work() {
     <section id="work" aria-labelledby="work-title">
       <div className="mx-auto max-w-[var(--max)] px-[var(--gutter)]">
         {/* Named for screen readers and the nav; the three apps' own names carry the page. */}
-        <h2 id="work-title" className="sr-only">
+        <h2 id="work-title" tabIndex={-1} className="sr-only">
           Work
         </h2>
         {apps.map((app, i) => (

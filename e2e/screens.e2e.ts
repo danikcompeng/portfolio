@@ -53,6 +53,21 @@ for (const size of sizes) {
         await page.locator(`#${id}`).screenshot({ path: file(`0${i + 2}-${id}`) });
       }
 
+      // The section navigator on Ascend's section: collapsed, then open on hover. At 390 it is
+      // hidden (round 19), so the one capture shows the page without it.
+      await page.addStyleTag({ content: ".nav{visibility:visible}" });
+      await page.locator("#ascend").evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: file("07-sections-collapsed") });
+      if (size.name !== "390") {
+        await page.getByRole("navigation", { name: "Sections" }).hover();
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: file("08-sections-open") });
+        await page.mouse.move(10, 10);
+      }
+      await page.locator("#top").evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+      await page.waitForTimeout(400);
+
       // The Demo video dialog, open on Orbit's tour (its first frame, or the poster-less phone).
       await page.getByRole("button", { name: "Demo video of Orbit" }).click();
       await page.waitForTimeout(1200);
