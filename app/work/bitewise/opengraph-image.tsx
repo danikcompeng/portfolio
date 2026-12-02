@@ -1,11 +1,12 @@
 import { caseStudy } from "@/content/site";
-import { ogImage, ogSize, products } from "@/lib/og-image";
+import { caseStudyOgImage, ogSize, products } from "@/lib/og-image";
 
-// The case study's link preview: its title, in Bitewise's colour only.
+// The case study's link preview (round 20): Bitewise in its colour, the title's phrase as the
+// headline, and the page's address.
 export const alt = caseStudy.ogAlt;
 export const size = ogSize;
 export const contentType = "image/png";
 
 export default function OpengraphImage() {
-  return ogImage(caseStudy.title, [products.bitewise]);
+  return caseStudyOgImage(caseStudy.title, products.bitewise, "bitewise");
 }
