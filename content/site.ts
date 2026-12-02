@@ -149,8 +149,11 @@ export const ascend = {
   },
   decision: {
     title: "A climb that never slips",
-    // habit-tracker plans/habit-tracker.md, Feature 10 rules 1-2 and "Consequences" (at most 150 m a day)
-    body: "Altitude is derived from check-ins, like streaks: each day climbs by the share of habits done, up to 150 m, and a missed day never costs any.",
+    // Dani's wording (2026-12-02). habit-tracker plans/habit-tracker.md, Feature 10, the user's
+    // rule 2: a day climbs 100 m x the share of habits done (each one finished moves you up),
+    // plus 50 m if every counted habit is done (the bonus); the day rules: "Climbs are never
+    // negative, so missed days never lose altitude". Checked 2026-12-02.
+    body: "Every habit you finish moves you up the mountain, and finishing them all gives the day a bonus. A missed day never knocks you back down.",
   },
   stats: {
     unitTests: {
@@ -196,9 +199,15 @@ export const orbit = {
     },
   },
   decision: {
-    title: "A map that stays put",
-    // network-crm plans/crm.md, Feature 7 plan, Angles ("Pure and deterministic, no force run")
-    body: "Each ring is an introduction depth and each person sits at their branch's angle, with no physics run, so the same network always draws the same way.",
+    title: "A solar system, not a graph",
+    // Dani's wording (2026-12-02), each claim from network-crm plans/crm.md, Feature 7 (checked
+    // 2026-12-02 at b6c8edf): "you are the planet at the centre" (Goal; What you see, You);
+    // rings by introduction depth (Goal), each tilted (Rings; final tilts 4-12 degrees, design
+    // review #5); "Pure and deterministic, no force run" (Angles); three.js "loaded with a
+    // dynamic import() from the 3D frame only, so it's a separate chunk that only /map
+    // downloads" (Performance), in code at components/network-map-3d.tsx:349 and tested by
+    // e2e/map-3d.e2e.ts "three.js is downloaded only by the map".
+    body: "You're the planet in the middle, and the people you met orbit on tilted rings by who introduced them. Rings, not physics, so the same network always draws the same way, and three.js only loads on the map page.",
   },
   stats: {
     unitTests: {
