@@ -119,10 +119,14 @@ export const bitewise = {
   } satisfies Record<string, Stat>,
   // One decision per tile, like Ascend and Orbit (round 11).
   decision: {
-    title: "Missing stays missing",
-    // CLAUDE.md, README.md:36-39; the dash: components/recipe-cost.tsx:11 ("Unknown cost: a big
-    // '—' ... never a lower number")
-    body: "A number that looks right but quietly leaves something out is worse than no number, so an unknown price shows a dash.",
+    title: "A swap that picks like you would",
+    // Dani's wording (2026-12-02), checked at meal-cost-tracker 0a7f5a8: README.md:42-45
+    // (Interesting decisions: "The swap ranking works like a spreadsheet sort. Sort by protein
+    // first, then by how many foods you'd need to buy, then by cost, then by what you've eaten
+    // lately") and lib/swap.ts:1-15 (the "I'm tired of this" ranking of your other recipes:
+    // 1 protein, close first; 2 foods you'd need to get, none first; 3 cost, cheaper or similar
+    // first; 4 not eaten in the last 3 days first; ties by closer protein, then cheaper).
+    body: "Tired of a meal? It ranks your own recipes like a spreadsheet sort: closest protein first, then the fewest foods to buy, then the cheapest, then what you haven't had lately.",
   },
 };
 
