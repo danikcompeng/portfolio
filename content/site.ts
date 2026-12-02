@@ -227,7 +227,7 @@ export const about = {
   title: "About",
   bio: [
     "I'm a first-year Computer Engineering student at Toronto Metropolitan University, expected to graduate in 2030.",
-    "I'm interested in both hardware and software: next to these apps, I've worked with ESP32 and Arduino microcontrollers and a Raspberry Pi.",
+    "I'm interested in both hardware and software: next to the apps below, I've worked with ESP32 and Arduino microcontrollers and a Raspberry Pi.",
     "I like building tools I actually use, and taking them from an idea to a live app that's tested and reviewed.",
     "I'm looking for software, computer or hardware engineering internships.",
   ],
