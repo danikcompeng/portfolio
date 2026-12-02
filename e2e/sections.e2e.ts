@@ -240,7 +240,7 @@ test("after a click, a scrollbar scroll, the top nav and Back all hand back to t
   await nav.getByRole("link", { name: "Contact", exact: true }).click();
   await page.waitForTimeout(300);
   await page.mouse.move(700, 450);
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Work", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects", exact: true }).click();
   await expect.poll(() => currentLabel(page)).toEqual(["Bitewise"]);
   // Back, after a click from the top.
   await page.goto("/");

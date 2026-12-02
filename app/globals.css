@@ -916,8 +916,9 @@ html[data-dialog] .project-media::before {
 }
 /* The open panel is drawn behind the rows and reaching past them, so opening it moves nothing
    (only the labels grow to the left). It grows out of the tick column, it takes no pointer
-   (closed it would catch hovers inside the content column at 768 px), and it is nearly opaque
-   with a slight glass, so its labels stay legible over a phone. */
+   (closed it would catch hovers inside the content column at 768 px). Frosted glass (round 20):
+   a strong blur, a nearly opaque fill and a soft shadow, so the ends of lines under it read as
+   behind glass, not cut off, and its labels stay legible over a phone. */
 .snav-list::before {
   content: "";
   position: absolute;
@@ -925,9 +926,12 @@ html[data-dialog] .project-media::before {
   inset: -6px calc(-1 * min(12px, var(--snav-right) - 2px)) -6px -16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-2);
-  background: color-mix(in oklch, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
+  background: color-mix(in oklch, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow:
+    0 14px 36px -10px light-dark(oklch(0.2 0 0 / 0.2), oklch(0 0 0 / 0.6)),
+    0 2px 8px light-dark(oklch(0.2 0 0 / 0.06), oklch(0 0 0 / 0.3));
   pointer-events: none;
   opacity: 0;
   clip-path: inset(0 0 0 calc(100% - 40px) round var(--r-2));
@@ -1002,9 +1006,10 @@ html[data-dialog] .project-media::before {
 /* Open: the panel grows out of the tick column; the labels slide in, left-aligned, with the
    three apps indented under Projects. The current row is in its colour; a hovered row gets a
    faint fill. */
+/* The clip reaches past the panel when open, so it doesn't cut off the shadow. */
 .snav[data-open] .snav-list::before {
   opacity: 1;
-  clip-path: inset(0 round var(--r-2));
+  clip-path: inset(-48px round var(--r-2));
 }
 .snav[data-open] .snav-label,
 .snav:not([data-hydrated]):is(:hover, :focus-within) .snav-label {

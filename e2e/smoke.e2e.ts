@@ -269,7 +269,26 @@ test("at 360 the nav and the page fit, with no sideways overflow", async ({ brow
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   const nav = await page.getByRole("navigation", { name: "Main" }).evaluate((n) => ({ scroll: n.scrollWidth, client: n.clientWidth }));
   expect(nav.scroll).toBeLessThanOrEqual(nav.client);
+  // The name shows as initials here, but keeps its full accessible name (round 20).
+  const main = page.getByRole("navigation", { name: "Main" });
+  await expect(main.getByRole("link", { name: "Dani Kainikkara", exact: true })).toBeVisible();
+  await expect(main.getByText("DK", { exact: true })).toBeVisible();
   await ctx.close();
+});
+
+test("from 520 the nav shows the full name, with the four links matching the side navigator", async ({ browser }) => {
+  for (const width of [520, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const main = page.getByRole("navigation", { name: "Main" });
+    await expect(main.getByText("Dani Kainikkara", { exact: true })).toBeVisible();
+    await expect(main.getByText("DK", { exact: true })).toBeHidden();
+    expect(await main.getByRole("link").allInnerTexts()).toEqual(["Dani Kainikkara", "Projects", "Skills", "About", "Contact"]);
+    const nav = await main.evaluate((n) => ({ scroll: n.scrollWidth, client: n.clientWidth }));
+    expect(nav.scroll).toBeLessThanOrEqual(nav.client);
+    await ctx.close();
+  }
 });
 
 test("at 390 the page is exactly as wide as the phone (no sideways overflow)", async ({ browser }) => {
@@ -495,7 +514,9 @@ for (const c of CASES) {
     await page.getByRole("link", { name: "Back to the work" }).click();
     await expect(page).toHaveURL(/\/#work$/);
     await expect(page.locator("#bitewise h3")).toBeInViewport();
-    // The keyboard carries on from the Work section, not from the top of the page.
+    // The keyboard carries on from the Work section, not from the top of the page. Wait for the
+    // load: until then the browser may not have set the starting point from #work (round 20).
+    await page.waitForLoadState("load");
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => !!document.activeElement?.closest("#work"))).toBe(true);
     await ctx.close();
@@ -586,9 +607,10 @@ for (const [name, opts] of [
     const page = await ctx.newPage();
     await page.goto("/");
     for (const [label, id] of [
-      ["Work", "work"],
+      ["Projects", "work"],
       ["Skills", "skills"],
       ["About", "about"],
+      ["Contact", "contact"],
     ]) {
       await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: label, exact: true }).click();
       await expect(page.locator(`#${id}`)).toBeInViewport();
