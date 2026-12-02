@@ -23,14 +23,14 @@ export function Nav() {
           <span className="max-[520px]:sr-only">Dani Kainikkara</span>
         </PageLink>
         <div className="flex items-center gap-0.5 sm:gap-1">
-          <PageLink href="/#work" className={linkClass}>
-            Projects
+          <PageLink href="/#about" className={linkClass}>
+            About
           </PageLink>
           <PageLink href="/#skills" className={linkClass}>
             Skills
           </PageLink>
-          <PageLink href="/#about" className={linkClass}>
-            About
+          <PageLink href="/#work" className={linkClass}>
+            Projects
           </PageLink>
           <PageLink href="/#contact" className={linkClass}>
             Contact

@@ -20,20 +20,22 @@ import { REDUCED_MOTION_QUERY } from "@/lib/client-state";
 type Item = { id: string; label: string; heading: string; accent?: "bw" | "as" | "or" };
 
 const INTRO: Item = { id: "top", label: "Intro", heading: "hero-title" };
-// Projects scrolls to the work and makes Bitewise, the first app, current.
-const PROJECTS: Item = { id: "work", label: "Projects", heading: "bw-title" };
+// Page order (round 20): Intro, About, Skills, the projects (Ascend, Orbit, Bitewise), Contact.
+const BEFORE: Item[] = [
+  { id: "about", label: "About", heading: "about-title" },
+  { id: "skills", label: "Skills", heading: "skills-title" },
+];
+// Projects scrolls to the work and makes Ascend, the first app, current.
+const PROJECTS: Item = { id: "work", label: "Projects", heading: "as-title" };
 const APPS: Item[] = [
-  { id: "bitewise", label: "Bitewise", heading: "bw-title", accent: "bw" },
   { id: "ascend", label: "Ascend", heading: "as-title", accent: "as" },
   { id: "orbit", label: "Orbit", heading: "or-title", accent: "or" },
+  { id: "bitewise", label: "Bitewise", heading: "bw-title", accent: "bw" },
 ];
-const REST: Item[] = [
-  { id: "skills", label: "Skills", heading: "skills-title" },
-  { id: "about", label: "About", heading: "about-title" },
-  { id: "contact", label: "Contact", heading: "contact-title" },
-];
+const AFTER: Item[] = [{ id: "contact", label: "Contact", heading: "contact-title" }];
+const FIRST_APP = APPS[0].id;
 /** The sections that can be current, in page order (#work is the three apps). */
-const TRACKED = [INTRO, ...APPS, ...REST].map((i) => i.id);
+const TRACKED = [INTRO, ...BEFORE, ...APPS, ...AFTER].map((i) => i.id);
 
 const OPEN_DELAY = 80; // ms of hover before it opens, so crossing it on the way to the scrollbar doesn't
 const CLOSE_DELAY = 200; // ms after the pointer leaves, so it doesn't flicker
@@ -44,7 +46,7 @@ const noSubscribe = () => () => {};
 /** The section a hash names, compared raw (the ids are plain ASCII; decoding `#%` would throw). */
 function fromHash(hash: string): string | null {
   const id = hash.slice(1);
-  if (id === "work") return "bitewise";
+  if (id === "work") return FIRST_APP;
   return TRACKED.includes(id) ? id : null;
 }
 
@@ -186,7 +188,7 @@ export function SectionNav() {
     const section = document.getElementById(item.id);
     if (!section) return;
     e.preventDefault();
-    const target = item.id === "work" ? "bitewise" : item.id;
+    const target = item.id === "work" ? FIRST_APP : item.id;
     held.current = target;
     setCurrent(target);
     // A new history entry, like the top nav's anchors; the same hash replaces it.
@@ -260,6 +262,9 @@ export function SectionNav() {
     >
       <ol className="snav-list">
         <li>{link(INTRO)}</li>
+        {BEFORE.map((item) => (
+          <li key={item.id}>{link(item)}</li>
+        ))}
         <li>
           {link(PROJECTS)}
           <ol>
@@ -268,7 +273,7 @@ export function SectionNav() {
             ))}
           </ol>
         </li>
-        {REST.map((item) => (
+        {AFTER.map((item) => (
           <li key={item.id}>{link(item)}</li>
         ))}
       </ol>

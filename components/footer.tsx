@@ -15,14 +15,14 @@ export function Footer({ onHome = false }: { onHome?: boolean }) {
       <div className="mx-auto flex max-w-[var(--max)] flex-wrap items-center justify-between gap-4 px-[var(--gutter)] py-8 text-[0.875rem] text-ink-muted">
         <p>© 2026 Dani Kainikkara · Built with Next.js and Claude Code</p>
         <nav aria-label="Footer" className="-mx-2 flex flex-wrap gap-1">
-          <PageLink href={`${home}#work`} className={linkClass}>
-            Work
+          <PageLink href={`${home}#about`} className={linkClass}>
+            About
           </PageLink>
           <PageLink href={`${home}#skills`} className={linkClass}>
             Skills
           </PageLink>
-          <PageLink href={`${home}#about`} className={linkClass}>
-            About
+          <PageLink href={`${home}#work`} className={linkClass}>
+            Projects
           </PageLink>
           {flags.resumePdf ? (
             <a href={resumeHref} className={linkClass}>

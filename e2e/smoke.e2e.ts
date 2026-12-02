@@ -1,4 +1,4 @@
-// Smoke checks for the home page (round 18: projects first) and the case studies: it loads clean, links and anchors work, axe passes in
+// Smoke checks for the home page (round 20: About and Skills, then the projects) and the case studies: it loads clean, links and anchors work, axe passes in
 // both themes, Reduce Motion is respected, the theme choice survives a reload.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type BrowserContextOptions } from "@playwright/test";
@@ -65,16 +65,17 @@ const NUMBERS: Record<string, [site.Stat, string][]> = {
   ],
 };
 
+// In page order (round 20).
 const APPS = [
-  { name: "Bitewise", title: "#bw-title", slug: "bitewise", app: site.bitewise, code: site.links.bitewiseCode },
   { name: "Ascend", title: "#as-title", slug: "ascend", app: site.ascend, code: site.links.ascendCode },
   { name: "Orbit", title: "#or-title", slug: "orbit", app: site.orbit, code: site.links.orbitCode },
+  { name: "Bitewise", title: "#bw-title", slug: "bitewise", app: site.bitewise, code: site.links.bitewiseCode },
 ] as const;
 
-test("the home page is the hero, the three apps, Skills, About and Contact; every anchor lands", async ({ page }) => {
+test("the home page is the hero, About, Skills, the three apps (Bitewise last) and Contact; every anchor lands", async ({ page }) => {
   await page.goto("/");
-  expect(await page.$$eval("main > section", (ss) => ss.map((s) => s.id))).toEqual(["top", "work", "skills", "about", "contact"]);
-  expect(await page.$$eval("#work article", (as) => as.map((a) => a.id))).toEqual(["bitewise", "ascend", "orbit"]);
+  expect(await page.$$eval("main > section", (ss) => ss.map((s) => s.id))).toEqual(["top", "about", "skills", "work", "contact"]);
+  expect(await page.$$eval("#work article", (as) => as.map((a) => a.id))).toEqual(["ascend", "orbit", "bitewise"]);
   // Every same-page anchor lands on something.
   const hashes = await page.$$eval('a[href^="#"], a[href^="/#"]', (as) => as.map((a) => a.getAttribute("href")!.split("#")[1]));
   for (const id of hashes) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
@@ -83,33 +84,19 @@ test("the home page is the hero, the three apps, Skills, About and Contact; ever
   await expect(page.getByRole("link", { name: "See the work" })).toHaveCount(0);
 });
 
-for (const [label, opts] of [
-  ["390", PHONE],
-  ["1440", DESKTOP],
-] as const) {
-  test(`projects first: Bitewise's name and the top of its phone are in the first screen (${label})`, async ({ browser }) => {
-    const ctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });
-    const page = await ctx.newPage();
-    await page.goto("/");
-    await expect(page.locator("#bw-title")).toBeInViewport();
-    if (label === "1440") await expect(page.locator("#bitewise .project-media .phone")).toBeInViewport();
-    await ctx.close();
-  });
-}
-
-test("the heading outline: the name, then Work's three apps, Skills' six groups, About, Contact", async ({ page }) => {
+test("the heading outline: the name, About, Skills' six groups, Work's three apps, Contact", async ({ page }) => {
   await page.goto("/");
   // The Demo video dialogs' own titles aren't part of the page's outline.
   const outline = await page.$$eval("main :is(h1, h2, h3):not(dialog *)", (hs) => hs.map((h) => `${h.tagName} ${h.textContent?.trim()}`));
   expect(outline).toEqual([
     `H1 ${site.hero.name}`,
-    "H2 Work",
-    "H3 Bitewise",
-    "H3 Ascend",
-    "H3 Orbit",
+    "H2 About",
     "H2 Skills",
     ...site.skills.map((g) => `H3 ${g.group}`),
-    "H2 About",
+    "H2 Work",
+    "H3 Ascend",
+    "H3 Orbit",
+    "H3 Bitewise",
     "H2 Contact",
   ]);
 });
@@ -276,7 +263,7 @@ test("at 360 the nav and the page fit, with no sideways overflow", async ({ brow
   await ctx.close();
 });
 
-test("from 520 the nav shows the full name, with the four links matching the side navigator", async ({ browser }) => {
+test("from 520 the nav shows the full name, with the four links in page order like the side navigator", async ({ browser }) => {
   for (const width of [520, 1440]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
@@ -284,7 +271,7 @@ test("from 520 the nav shows the full name, with the four links matching the sid
     const main = page.getByRole("navigation", { name: "Main" });
     await expect(main.getByText("Dani Kainikkara", { exact: true })).toBeVisible();
     await expect(main.getByText("DK", { exact: true })).toBeHidden();
-    expect(await main.getByRole("link").allInnerTexts()).toEqual(["Dani Kainikkara", "Projects", "Skills", "About", "Contact"]);
+    expect(await main.getByRole("link").allInnerTexts()).toEqual(["Dani Kainikkara", "About", "Skills", "Projects", "Contact"]);
     const nav = await main.evaluate((n) => ({ scroll: n.scrollWidth, client: n.clientWidth }));
     expect(nav.scroll).toBeLessThanOrEqual(nav.client);
     await ctx.close();
@@ -301,7 +288,7 @@ test("at 390 the page is exactly as wide as the phone (no sideways overflow)", a
   await ctx.close();
 });
 
-test("each loop loads only near the screen: Bitewise's at once, Orbit's once scrolled to; no tour", async ({ browser }) => {
+test("each loop loads only near the screen: Orbit's and Bitewise's not at first, Bitewise's once scrolled to; no tour", async ({ browser }) => {
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
   const requested = new Set<string>();
@@ -309,10 +296,11 @@ test("each loop loads only near the screen: Bitewise's at once, Orbit's once scr
     if (r.url().endsWith(".mp4")) requested.add(r.url().split("/").pop()!.replace(/-(dark|light)\.mp4$/, ""));
   });
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect.poll(() => requested.has("bitewise-loop")).toBe(true);
+  await page.waitForTimeout(500);
   expect(requested.has("orbit-loop")).toBe(false);
-  await page.locator("#orbit").scrollIntoViewIfNeeded();
-  await expect.poll(() => requested.has("orbit-loop")).toBe(true);
+  expect(requested.has("bitewise-loop")).toBe(false);
+  await page.locator("#bitewise").scrollIntoViewIfNeeded();
+  await expect.poll(() => requested.has("bitewise-loop")).toBe(true);
   expect([...requested].filter((f) => f.includes("demo"))).toEqual([]);
   await ctx.close();
 });
@@ -513,7 +501,7 @@ for (const c of CASES) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.study.title);
     await page.getByRole("link", { name: "Back to the work" }).click();
     await expect(page).toHaveURL(/\/#work$/);
-    await expect(page.locator("#bitewise h3")).toBeInViewport();
+    await expect(page.locator("#ascend h3")).toBeInViewport();
     // The keyboard carries on from the Work section, not from the top of the page. Wait for the
     // load: until then the browser may not have set the starting point from #work (round 20).
     await page.waitForLoadState("load");
@@ -587,12 +575,12 @@ for (const c of CASES) {
   });
 }
 
-test("home footer: Work moves the keyboard's starting point to the Work section", async ({ browser }) => {
+test("home footer: Projects moves the keyboard's starting point to the Work section", async ({ browser }) => {
   const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Work", exact: true }).click();
-  await expect(page.locator("#bitewise h3")).toBeInViewport();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.locator("#ascend h3")).toBeInViewport();
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => !!document.activeElement?.closest("#work"))).toBe(true);
   await ctx.close();

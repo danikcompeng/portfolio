@@ -11,10 +11,11 @@ export default function Home() {
     <>
       <Nav />
       <main id="main" tabIndex={-1} className="outline-none">
+        {/* Round 20 (Dani, 2026-12-02): About and Skills before the projects. */}
         <Hero />
-        <Work />
-        <Skills />
         <About />
+        <Skills />
+        <Work />
         <Contact />
       </main>
       <Footer onHome />

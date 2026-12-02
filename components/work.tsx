@@ -63,21 +63,8 @@ type App = {
 };
 
 // The three apps (plans/portfolio.md, round 18): the same anatomy for each, none the main one.
-// At most two numbers each, from their sourced Stats.
+// At most two numbers each, from their sourced Stats. Ascend, Orbit, then Bitewise (round 20).
 const apps: App[] = [
-  {
-    id: "bw",
-    slug: "bitewise",
-    ...bitewise,
-    numbers: [
-      { stat: bitewise.stats.unitTests, label: "unit tests" },
-      { stat: bitewise.stats.codeReviews, label: "code reviews" },
-    ],
-    open: links.bitewise,
-    code: links.bitewiseCode,
-    loop: bitewiseLoop,
-    demo: demos.bitewise,
-  },
   {
     id: "as",
     slug: "ascend",
@@ -104,6 +91,19 @@ const apps: App[] = [
     loop: orbitLoop,
     demo: demos.orbit,
   },
+  {
+    id: "bw",
+    slug: "bitewise",
+    ...bitewise,
+    numbers: [
+      { stat: bitewise.stats.unitTests, label: "unit tests" },
+      { stat: bitewise.stats.codeReviews, label: "code reviews" },
+    ],
+    open: links.bitewise,
+    code: links.bitewiseCode,
+    loop: bitewiseLoop,
+    demo: demos.bitewise,
+  },
 ];
 
 // The phone's width per layout (keep in sync with .project-media in app/globals.css).
@@ -119,7 +119,7 @@ function CaseStudyLink({ slug, name }: { slug: string; name: string }) {
   );
 }
 
-function Project({ app, first }: { app: App; first: boolean }) {
+function Project({ app }: { app: App }) {
   const { id, slug, name } = app;
   return (
     <article id={slug} className={`project project-${id}`} aria-labelledby={`${id}-title`}>
@@ -135,7 +135,7 @@ function Project({ app, first }: { app: App; first: boolean }) {
         <figure className="project-media" data-demo-origin aria-labelledby={`${id}-caption`}>
           <div role="img" aria-label={app.video.alt}>
             <Phone>
-              <VideoLayer posters={app.loop.posters} sizes={SIZES} priority={first} />
+              <VideoLayer posters={app.loop.posters} sizes={SIZES} />
             </Phone>
           </div>
           <figcaption className="project-caption">
@@ -197,8 +197,8 @@ export function Work() {
         <h2 id="work-title" tabIndex={-1} className="sr-only">
           Work
         </h2>
-        {apps.map((app, i) => (
-          <Project key={app.id} app={app} first={i === 0} />
+        {apps.map((app) => (
+          <Project key={app.id} app={app} />
         ))}
       </div>
     </section>

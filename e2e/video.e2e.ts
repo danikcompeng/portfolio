@@ -23,6 +23,9 @@ const LOOPS = [
   { name: "Orbit", slug: "orbit", start: 10, loopFrom: 0 },
 ];
 const loop = (slug: string) => `#${slug} video`;
+/** The loops sit below About and Skills (round 20): bring one's phone to the middle of the screen. */
+const showLoop = (page: Page, slug: string) =>
+  page.locator(`#${slug} .project-media .phone`).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
 
 for (const { name, slug, start, loopFrom } of LOOPS) {
   const sel = loop(slug);
@@ -81,6 +84,7 @@ for (const { name, slug, start, loopFrom } of LOOPS) {
 
 test("a loop stops when scrolled out of view", async ({ page }) => {
   await page.goto("/");
+  await showLoop(page, "bitewise");
   await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
   await page.locator("#contact").scrollIntoViewIfNeeded();
   await expect.poll(() => playing(page, loop("bitewise"))).toBe(false);
@@ -89,6 +93,7 @@ test("a loop stops when scrolled out of view", async ({ page }) => {
 test("a theme switch swaps the file and keeps the position", async ({ page }) => {
   const sel = loop("bitewise");
   await page.goto("/");
+  await showLoop(page, "bitewise");
   await expect.poll(() => playing(page, sel), { timeout: 15_000 }).toBe(true);
   await page.waitForTimeout(2500);
   const before = await page.evaluate((s) => {
@@ -103,6 +108,7 @@ test("a theme switch swaps the file and keeps the position", async ({ page }) =>
 
 test("turning on Reduce Motion mid-visit stops and releases the loops", async ({ page }) => {
   await page.goto("/");
+  await showLoop(page, "bitewise");
   await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const slug of ["bitewise", "ascend", "orbit"]) {
@@ -206,6 +212,7 @@ test("each Demo video tour starts past its login, on a settled screen", async ({
 // loop's current frame, not its poster (logic-checker, round 18).
 test("the Demo video grows from the loop's current frame, not its poster", async ({ page }) => {
   await page.goto("/");
+  await showLoop(page, "bitewise");
   await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
   // Into the swap (about 7 s), well away from the poster's Today at 3.2 s.
   await page.evaluate((s) => {
@@ -255,6 +262,7 @@ test("the Demo video grows from the loop's current frame, not its poster", async
 
 test("a loop pauses behind an open Demo video and plays again after it closes", async ({ page }) => {
   await page.goto("/");
+  await showLoop(page, "bitewise");
   await expect.poll(() => playing(page, loop("bitewise")), { timeout: 15_000 }).toBe(true);
   // Opened without scrolling, so the loop stays on screen: only the dialog can pause it.
   await page.getByRole("button", { name: "Demo video of Bitewise" }).evaluate((b: HTMLElement) => b.click());

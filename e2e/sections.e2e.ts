@@ -8,12 +8,12 @@ const DESKTOP = { viewport: { width: 1440, height: 900 } };
 
 const ITEMS = [
   { label: "Intro", id: "top", heading: "#hero-title" },
-  { label: "Projects", id: "work", heading: "#bw-title", current: "Bitewise", lands: "#bitewise" },
-  { label: "Bitewise", id: "bitewise", heading: "#bw-title" },
+  { label: "About", id: "about", heading: "#about-title" },
+  { label: "Skills", id: "skills", heading: "#skills-title" },
+  { label: "Projects", id: "work", heading: "#as-title", current: "Ascend", lands: "#ascend" },
   { label: "Ascend", id: "ascend", heading: "#as-title" },
   { label: "Orbit", id: "orbit", heading: "#or-title" },
-  { label: "Skills", id: "skills", heading: "#skills-title" },
-  { label: "About", id: "about", heading: "#about-title" },
+  { label: "Bitewise", id: "bitewise", heading: "#bw-title" },
   { label: "Contact", id: "contact", heading: "#contact-title" },
 ];
 
@@ -44,7 +44,7 @@ test("opening never moves a row: the tick under the pointer is the label under i
   await page.goto("/");
   const links = sections(page).locator(".snav-link");
   const before = await links.evaluateAll((ls) => ls.map((l) => l.getBoundingClientRect().top));
-  const tick = (await links.nth(6).locator(".snav-tick").boundingBox())!; // About
+  const tick = (await links.nth(1).locator(".snav-tick").boundingBox())!; // About
   await page.mouse.move(tick.x + tick.width / 2, tick.y + 1);
   await expect.poll(() => isOpen(page)).toBe(true);
   const after = await links.evaluateAll((ls) => ls.map((l) => l.getBoundingClientRect().top));
@@ -89,23 +89,24 @@ test("a smooth click from the top to About ends on About (no ripple left behind)
   await ctx.close();
 });
 
-test("on a tall screen, About clicked (or loaded as /#about) stays current at the bottom", async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1500 }, reducedMotion: "reduce" });
+test("on a tall screen, Bitewise clicked (or loaded as /#bitewise) stays current at the bottom", async ({ browser }) => {
+  // Tall enough that, with Bitewise at the top, the page is at its bottom (round 20).
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1700 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  await page.goto("/#about");
-  await expect.poll(() => currentLabel(page)).toEqual(["About"]);
+  await page.goto("/#bitewise");
+  await expect.poll(() => currentLabel(page)).toEqual(["Bitewise"]);
   await page.goto("/");
   await sections(page).hover();
-  await sections(page).getByRole("link", { name: "About", exact: true }).click();
+  await sections(page).getByRole("link", { name: "Bitewise", exact: true }).click();
   await page.waitForTimeout(300);
-  expect(await currentLabel(page)).toEqual(["About"]);
-  // The page is already at its bottom, so a wheel down moves nothing and About stays; the
+  expect(await currentLabel(page)).toEqual(["Bitewise"]);
+  // The page is already at its bottom, so a wheel down moves nothing and Bitewise stays; the
   // visitor's own scroll (here, back up) hands back to the page.
   await page.mouse.move(700, 700);
   await page.mouse.wheel(0, 3000);
   await page.waitForTimeout(300);
-  expect(await currentLabel(page)).toEqual(["About"]);
-  await page.mouse.wheel(0, -5000);
+  expect(await currentLabel(page)).toEqual(["Bitewise"]);
+  await page.mouse.wheel(0, -50000);
   await expect.poll(() => currentLabel(page)).toEqual(["Intro"]);
   await ctx.close();
 });
@@ -132,7 +133,7 @@ for (const [hash, label] of [
   ["orbit", "Orbit"],
   ["contact", "Contact"],
   ["skills", "Skills"],
-  ["work", "Bitewise"],
+  ["work", "Ascend"],
 ] as const) {
   test(`loading /#${hash} marks ${label} current`, async ({ browser }) => {
     const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
@@ -151,7 +152,7 @@ test("the keyboard alone: Tab into it opens it, Esc closes it, Tab out leaves it
   await nav.getByRole("link", { name: "Intro", exact: true }).focus();
   await expect.poll(() => isOpen(page)).toBe(true);
   await page.keyboard.press("Tab");
-  await expect(nav.getByRole("link", { name: "Projects", exact: true })).toBeFocused();
+  await expect(nav.getByRole("link", { name: "About", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect.poll(() => isOpen(page)).toBe(false);
   // Out of it (it is last in the Tab order): it stays closed.
@@ -241,7 +242,7 @@ test("after a click, a scrollbar scroll, the top nav and Back all hand back to t
   await page.waitForTimeout(300);
   await page.mouse.move(700, 450);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects", exact: true }).click();
-  await expect.poll(() => currentLabel(page)).toEqual(["Bitewise"]);
+  await expect.poll(() => currentLabel(page)).toEqual(["Ascend"]);
   // Back, after a click from the top.
   await page.goto("/");
   await nav.hover();

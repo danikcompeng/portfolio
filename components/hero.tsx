@@ -1,8 +1,8 @@
 import { hero, links } from "@/content/site";
 import { OutLink } from "./work";
 
-// The hero (plans/portfolio.md, round 18): the name, one line, small links. No phones: the
-// work starts right below, inside the first screen.
+// The hero (plans/portfolio.md, round 18): the name, one line, small links. No phones. About
+// and Skills follow, then the work (round 20).
 export function Hero() {
   return (
     <section id="top" className="hero mx-auto max-w-[var(--max)] px-[var(--gutter)]" aria-labelledby="hero-title">

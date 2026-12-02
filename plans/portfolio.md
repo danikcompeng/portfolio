@@ -1063,6 +1063,21 @@ Reviews (round 19):
 Checks: 29 navigator tests, 125 Playwright checks in all with the smoke and video suites, 61 unit
 tests, the bracket check on 8 pages. Screenshots in `docs/screenshots/round-19`.
 
+## Round 20: nav, frosted panel, new order (2026-12-02)
+
+Dani's brief (in chat), two parts:
+
+1. The top nav's Work is now Projects and it gains Contact, to match the side navigator. Five
+   links, the name and the toggle need ~446 px, so below 520 px the name shows as "DK" (its
+   accessible name stays "Dani Kainikkara"; the hero's full name is right below). The open side
+   panel gets a stronger frost (blur 24 px, a 92% fill, a soft shadow; its clip reaches past it
+   when open so the shadow shows), so the ends of lines under it read as behind glass.
+2. About and Skills move above the projects; the apps run Ascend, Orbit, then Bitewise. The top
+   nav, side navigator and footer all follow page order (About, Skills, Projects, Contact; the
+   footer's Work is Projects too). "Design engineering" is gone from the internships line. No
+   loop is in the first screen any more, so no poster gets high fetch priority. Tests follow the
+   new order; the loop tests scroll to their project first.
+
 ## Reviews
 
 ### Plan review, logic-checker (2026-11-25)
