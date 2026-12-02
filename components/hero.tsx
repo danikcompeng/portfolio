@@ -1,7 +1,8 @@
 import { hero, links } from "@/content/site";
 import { OutLink } from "./work";
 
-// The hero (plans/portfolio.md, round 18): the name, one line, small links. No phones. About
+// The hero (plans/portfolio.md, round 18): the name, one line, small links (GitHub and
+// LinkedIn; Email left in round 20, the address is in Contact). No phones. About
 // and Skills follow, then the work (round 20).
 export function Hero() {
   return (
@@ -16,11 +17,6 @@ export function Hero() {
         </li>
         <li>
           <OutLink href={links.linkedin}>LinkedIn</OutLink>
-        </li>
-        <li>
-          <a href={`mailto:${links.email}`} className="text-link press">
-            Email
-          </a>
         </li>
       </ul>
     </section>

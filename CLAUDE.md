@@ -13,7 +13,7 @@ projects, and the apps in the order Ascend, Orbit, Bitewise.
    PDF exists. Fits at 360 px.
 2. Hero: my name, one line ("Computer Engineering student at Toronto
    Metropolitan University. I design, build and test apps end to end."),
-   small links: GitHub, LinkedIn, Email. No phones.
+   small links: GitHub, LinkedIn. No phones.
 3. About: a short bio (TMU Computer Engineering, hardware and software,
    what I build, the internships I want). Engineering work and school
    only. The headshot stays hidden until I supply it.

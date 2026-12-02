@@ -13,7 +13,7 @@ export function Footer({ onHome = false }: { onHome?: boolean }) {
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-[var(--max)] flex-wrap items-center justify-between gap-4 px-[var(--gutter)] py-8 text-[0.875rem] text-ink-muted">
-        <p>© 2026 Dani Kainikkara · Built with Next.js and Claude Code</p>
+        <p>© 2026 Dani Kainikkara · Built with Next.js</p>
         <nav aria-label="Footer" className="-mx-2 flex flex-wrap gap-1">
           <PageLink href={`${home}#about`} className={linkClass}>
             About

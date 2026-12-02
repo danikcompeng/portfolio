@@ -122,7 +122,7 @@ test("the browser chrome follows the theme: one theme-color tag, dark by default
   await ctx.close();
 });
 
-test("the hero is the name, one line and three small links, with no phone or video", async ({ page }) => {
+test("the hero is the name, one line and two small links, with no phone or video", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator("#top");
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText(site.hero.name);
@@ -131,7 +131,6 @@ test("the hero is the name, one line and three small links, with no phone or vid
   expect(links).toEqual([
     ["GitHub", site.links.github],
     ["LinkedIn", site.links.linkedin],
-    ["Email", `mailto:${site.links.email}`],
   ]);
   await expect(hero.locator("video, img, .phone, figure")).toHaveCount(0);
 });
