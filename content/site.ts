@@ -42,8 +42,7 @@ export const hero = {
 
 export const bitewise = {
   name: "Bitewise",
-  // What it's for. A product line, not the README's one-liner (design-critic and finish
-  // review 1). Dani's own words in the career notes: "Macro tracking comes first, cost second."
+  // What it's for: Dani's wording (2026-12-03).
   line: "A meal cost tracker with meal swaps.",
   // Built with: meal-cost-tracker package.json (next, @supabase/supabase-js, tailwindcss,
   // barcode-detector); lib/barcode-reader.ts uses barcode-detector's ponyfill, which reads
@@ -57,7 +56,7 @@ export const bitewise = {
 
 export const ascend = {
   name: "Ascend",
-  // What it's for: habit-tracker CLAUDE.md:5, DESIGN.md:3.
+  // What it's for: Dani's wording (2026-12-03).
   line: "A habit tracker with a visual climb.",
   // Built with: habit-tracker package.json (next, @supabase/supabase-js); the Climb is drawn on
   // a canvas (components/climb/scene-canvas.tsx); streaks and altitude are SQL functions
@@ -71,7 +70,7 @@ export const ascend = {
 
 export const orbit = {
   name: "Orbit",
-  // What it's for: network-crm README.md:3-5, shortened.
+  // What it's for: Dani's wording (2026-12-03).
   line: "A personal CRM for an internship search.",
   // Built with: network-crm package.json (next, @supabase/supabase-js, three), checked 2026-12-01.
   builtWith: ["Next.js", "TypeScript", "Supabase", "three.js 3D map"],
