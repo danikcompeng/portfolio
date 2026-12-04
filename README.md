@@ -4,14 +4,7 @@ A landing page that works like a product launch page, with me as the maker: the 
 
 **Live:** https://danikainikkara.vercel.app
 
-![The first screen in dark mode: the headline "From idea to live app, end to end." above three tilted phones playing Bitewise, Ascend and Orbit](docs/screenshots/round-10/1440-dark-01-first-viewport.png)
-
-## What it does
-
-- Opens on three phones side by side, each playing a real recording of one of my apps: [Bitewise](https://trybitewise.vercel.app) (a meal tracker), [Ascend](https://ascend-dk.vercel.app) (a habit tracker) and [Orbit](https://orbit-dk.vercel.app) (a CRM for my internship search). On a phone they're a row you swipe.
-- Shows the three apps as equals, each with what it's for, what it's built with, a live link and its code. **Demo video** plays the app's full tour right on the page, in a phone-shaped player.
-- Ends on an About section and my email, with a copy button.
-- Dark and light themes: it follows your system setting, and a toggle remembers your choice.
+![Dani Kainikkara · Portfolio](docs/screenshots/round-21/1440-dark-01-first-viewport.png)
 
 ## Interesting decisions
 

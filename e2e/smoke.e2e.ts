@@ -203,6 +203,11 @@ test("at 1440 each project's text sits beside its phone, the phone alternating s
     // Side by side: they overlap vertically, not horizontally.
     expect(phone.x + phone.width < text.x || text.x + text.width < phone.x, title).toBe(true);
     sides.push(phone.x > text.x ? "right" : "left");
+    // The text, as one block (name to last link), centred beside the phone (round 21).
+    const media = (await article.locator(".project-media").boundingBox())!;
+    const body = (await article.locator(".project-body").boundingBox())!;
+    const textMid = (text.y + body.y + body.height) / 2;
+    expect(Math.abs(textMid - (media.y + media.height / 2)), `${title} centred`).toBeLessThan(2);
   }
   expect(sides).toEqual(["right", "left", "right"]);
   await ctx.close();

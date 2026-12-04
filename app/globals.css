@@ -488,16 +488,22 @@ html[data-dialog] .project-media::before {
   color: var(--ink-muted);
 }
 @media (min-width: 1100px) {
+  /* The text, as one block, centred beside the phone: an empty 1fr row above and below it
+     (round 21: with only Built with and the links left, a top-aligned column left a gap). The
+     40 px between head and body is a margin, so the empty rows add no gap of their own. */
   .project {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "head media" "body media";
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: ". media" "head media" "body media" ". media";
     column-gap: clamp(56px, 7vw, 120px);
-    row-gap: 40px;
+    row-gap: 0;
   }
   .project:nth-of-type(even) {
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "media head" "media body";
+    grid-template-areas: "media ." "media head" "media body" "media .";
+  }
+  .project-body {
+    margin-top: 40px;
   }
   .project-media {
     --phone-w: 340px;

@@ -1107,6 +1107,16 @@ other than removal: at 390 the links now sit close enough to the phone that pres
 no longer scrolls it off screen, so the dialog grows from the phone (as designed) instead of
 fading; the fade test now scrolls the phone away first and checks it is gone.
 
+Then, at Dani's review of the first build:
+
+- At 1100 px and up, each project's text (name to last link) is centred beside its phone: an
+  empty 1fr grid row above and below it, the head-to-body gap as a margin. Before, it hugged the
+  top and left a large gap beside the phone's lower half. Tested to within 2 px.
+- The pause buttons, settled, measure 18.1:1 in light and 16.1:1 in dark (computed colours; the
+  screenshot's own pixels give 17.7:1 and 15.3:1). The faint Orbit button in the first captures
+  was mid-crossfade; the screenshot script now waits for icon transitions before each shot.
+- README: the image is the round-21 first screen, and the outdated What it does is gone.
+
 Checks: 58 unit tests, 101 Playwright checks (smoke, sections, video, screenshots), the bracket
 check on 5 pages. Screenshots in `docs/screenshots/round-21`.
 

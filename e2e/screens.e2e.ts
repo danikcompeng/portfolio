@@ -29,6 +29,13 @@ async function settle(page: Page) {
     window.scrollTo({ top: 0, behavior: "instant" });
   });
   await page.waitForTimeout(800);
+  await iconsSettled(page);
+}
+
+/** No icon mid-crossfade (pause/play, theme): a loop changing state while a shot is taken left
+ * its button half faded in round 21's first captures. */
+async function iconsSettled(page: Page) {
+  await page.waitForFunction(() => [...document.querySelectorAll(".icon-swap > *")].every((i) => i.getAnimations().length === 0));
 }
 
 for (const size of sizes) {
@@ -50,6 +57,10 @@ for (const size of sizes) {
       // Sections without the sticky nav laid over their top edge.
       await page.addStyleTag({ content: ".nav{visibility:hidden}" });
       for (const [i, id] of ["work", "skills", "about", "contact"].entries()) {
+        // Scrolling the section into view can start or stop a loop: let its button settle.
+        await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        await iconsSettled(page);
         await page.locator(`#${id}`).screenshot({ path: file(`0${i + 2}-${id}`) });
       }
 
