@@ -1,23 +1,11 @@
 // Static imports give next/image the real sizes. Provenance is embedded in each file and
 // listed in public/media/SOURCES.md.
-import ascendSummitDark from "@/public/media/ascend-summit-dark.png";
-import ascendSummitLight from "@/public/media/ascend-summit-light.png";
-import ascendTodayDark from "@/public/media/ascend-today-dark.png";
-import ascendTodayLight from "@/public/media/ascend-today-light.png";
 import ascendPosterDark from "@/public/media/ascend-loop-poster-dark.png";
 import ascendPosterLight from "@/public/media/ascend-loop-poster-light.png";
 import loopPosterDark from "@/public/media/bitewise-loop-poster-dark.png";
 import loopPosterLight from "@/public/media/bitewise-loop-poster-light.png";
 import demoPosterDark from "@/public/media/bitewise-demo-poster-dark.png";
 import demoPosterLight from "@/public/media/bitewise-demo-poster-light.png";
-import swapSheetDark from "@/public/media/bitewise-swap-sheet-dark.png";
-import swapSheetLight from "@/public/media/bitewise-swap-sheet-light.png";
-import todayDark from "@/public/media/bitewise-today-dark.png";
-import todayLight from "@/public/media/bitewise-today-light.png";
-import orbitTodayDark from "@/public/media/orbit-today-dark.png";
-import orbitTodayLight from "@/public/media/orbit-today-light.png";
-import orbitMap3dDark from "@/public/media/orbit-map3d-dark.png";
-import orbitMap3dLight from "@/public/media/orbit-map3d-light.png";
 import orbitPosterDark from "@/public/media/orbit-loop-poster-dark.png";
 import orbitPosterLight from "@/public/media/orbit-loop-poster-light.png";
 
@@ -29,11 +17,6 @@ export type Loop = {
   /** Where each loop restarts (default: `start`). */
   loopFrom?: number;
 };
-
-/** The case study's Today screen. */
-export const screens = {
-  today: { dark: todayDark, light: todayLight },
-} as const;
 
 /** Bitewise's loop: Today's rings, then a swap and Undo (meal-cost-tracker record-demo shots 1 + 4, at 0a7f5a8). */
 export const bitewiseLoop: Loop = {
@@ -93,12 +76,3 @@ export const demos: Record<"bitewise" | "ascend" | "orbit", Demo> = {
     start: { dark: 3.3, light: 3.5 }, // network-crm 51f5333 (round 13)
   },
 };
-
-/** The case study's swap: the sheet opened with the page unscrolled, so the screen's top is intact. */
-export const swapSheet = { dark: swapSheetDark, light: swapSheetLight };
-
-/** The Ascend and Orbit case studies: a header phone and a figure each (public/media/SOURCES.md). */
-export const caseShots = {
-  ascend: { header: { dark: ascendTodayDark, light: ascendTodayLight }, figure: { dark: ascendSummitDark, light: ascendSummitLight } },
-  orbit: { header: { dark: orbitTodayDark, light: orbitTodayLight }, figure: { dark: orbitMap3dDark, light: orbitMap3dLight } },
-} as const;

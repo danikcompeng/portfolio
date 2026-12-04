@@ -6,7 +6,6 @@ import { basename, dirname, join, extname } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as site from "./site";
 import { ascendLoop, bitewiseLoop, demos, orbitLoop } from "../components/media";
-import type { Stat } from "./site";
 
 /** Every file that ships text to the browser. */
 function shippedTextFiles(): string[] {
@@ -22,19 +21,6 @@ function shippedTextFiles(): string[] {
   // Folders whose text reaches the page (lib/ holds maths, e.g. colour matrices).
   for (const dir of ["app", "components", "content", "public"]) walk(join(process.cwd(), dir));
   return out;
-}
-
-function stats(): [string, Stat][] {
-  const found: [string, Stat][] = [];
-  const visit = (path: string, v: unknown) => {
-    if (v && typeof v === "object") {
-      const o = v as Record<string, unknown>;
-      if (typeof o.floor === "number" && typeof o.exact === "number") found.push([path, o as unknown as Stat]);
-      else for (const [k, child] of Object.entries(o)) visit(`${path}.${k}`, child);
-    }
-  };
-  for (const [k, v] of Object.entries(site)) visit(k, v);
-  return found;
 }
 
 describe("content rules", () => {
@@ -91,9 +77,8 @@ describe("content rules", () => {
     }
   });
 
-  // Every shipping picture carries its origin in a PNG text chunk (SOURCES.md). The case study's
-  // Today alt describes the details-open capture of Nov 27 (round 15), so the file must be it.
-  it("every PNG in public/media carries its origin, and the Today screen is the details-open capture", () => {
+  // Every shipping picture carries its origin in a PNG text chunk (SOURCES.md).
+  it("every PNG in public/media carries its origin", () => {
     const origin = (file: string) => {
       const b = readFileSync(file);
       for (let o = 8; o < b.length; ) {
@@ -105,37 +90,8 @@ describe("content rules", () => {
     };
     const dir = join(process.cwd(), "public", "media");
     const pngs = readdirSync(dir).filter((f) => extname(f) === ".png");
-    expect(pngs.length).toBeGreaterThan(10);
+    expect(pngs.length).toBeGreaterThan(5);
     for (const f of pngs) expect(origin(join(dir, f)), f).toMatch(/^(impeccable:prompt|Source)\0\S/);
-    for (const theme of ["light", "dark"]) {
-      const text = origin(join(dir, `bitewise-today-${theme}.png`));
-      expect(text).toContain("Show details opened");
-      expect(text).toContain("2026-11-27");
-    }
-    expect(site.bitewise.screens.today.alt).toMatch(/details open.*1,274 of 2,200 kcal/);
-    // The Ascend and Orbit case studies' screens (round 17): each file is the capture its alt
-    // describes, so swapping one breaks this before it breaks the alt.
-    for (const [file, from, alt] of [
-      ["ascend-today", "feature-10/today-", site.ascend.screens.today.alt],
-      ["ascend-summit", "feature-10/climb-", site.ascendCaseStudy.figure.alt],
-      ["orbit-today", "feature-4/today-", site.orbit.screens.today.alt],
-      ["orbit-map3d", "feature-7/live-map-", site.orbitCaseStudy.figure.alt],
-    ] as const) {
-      for (const theme of ["light", "dark"]) expect(origin(join(dir, `${file}-${theme}.png`)), file).toContain(`${from}${theme}.png`);
-      expect(alt.length, file).toBeGreaterThan(40);
-    }
-  });
-
-  // Each case study is built the same way: six sections, and its figure beside one of them.
-  it("every case study has six sections and its figure after one of them", () => {
-    for (const [slug, study] of Object.entries(site.caseStudies)) {
-      expect(study.slug, slug).toBe(slug);
-      expect(study.sections, slug).toHaveLength(6);
-      expect(study.sections.map((s) => s.id), slug).toContain(study.figure.after);
-      expect(new Set(study.sections.map((s) => s.id)).size, slug).toBe(6);
-      // The figure spans its section and the two after it (globals.css, .cs-figure).
-      expect(study.sections.findIndex((s) => s.id === study.figure.after), slug).toBeLessThanOrEqual(3);
-    }
   });
 
   it("links only over https (or mailto / same-site)", () => {
@@ -147,20 +103,6 @@ describe("content rules", () => {
     }
   });
 
-  it("gives every number a source, a date and a floor no higher than the count", () => {
-    const all = stats();
-    expect(all.length).toBeGreaterThan(5);
-    for (const [path, s] of all) {
-      expect(s.floor, path).toBeLessThanOrEqual(s.exact);
-      expect(s.source.length, `${path} source`).toBeGreaterThan(10);
-      expect(s.asOf, `${path} date`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    }
-  });
-
-  it("formats a floor as N+", () => {
-    expect(site.fmt({ floor: 900, exact: 917, asOf: "2026-11-24", source: "x".repeat(11) })).toBe("900+");
-  });
-
   it("shows nothing that doesn't exist yet: every flag that's on has its file", () => {
     // Exact case: Windows ignores it, Vercel's Linux filesystem doesn't.
     const pub = (p: string) => {
@@ -169,9 +111,6 @@ describe("content rules", () => {
     };
     if (site.flags.resumePdf) expect(pub(site.resumeHref)).toBe(true);
     if (site.flags.headshot) expect(pub(site.headshotSrc)).toBe(true);
-    if (site.flags.caseStudy)
-      for (const slug of Object.keys(site.caseStudies))
-        expect(existsSync(join(process.cwd(), `app/work/${slug}/page.tsx`)), slug).toBe(true);
   });
 
   // A quick guard for content/site.ts; scripts/check-built-html.mjs is the real check, on

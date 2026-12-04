@@ -1078,6 +1078,38 @@ Dani's brief (in chat), two parts:
    loop is in the first screen any more, so no poster gets high fetch priority. Tests follow the
    new order; the loop tests scroll to their project first.
 
+## Round 21: no AI-written text on the page (2026-12-03)
+
+Dani's brief (in chat), after a review of the portfolio: strip the page to what he wrote
+himself. Plan approved in chat before any change. Removed:
+
+1. The case studies: `/work/{bitewise,ascend,orbit}` (pages and link previews), their component,
+   data, preview image, the `.tile` and `.cs-*` styles, and the Read the case study link. The old
+   addresses redirect, temporarily (307), to their project on the home page (`/#<slug>`).
+2. Every number: the `Stat` type, `fmt`, each app's stats, the Numbers row, `Facts` and the
+   `.spec-number(s)` styles.
+3. The taglines: the caption under each phone (the pause button stays in the figcaption; the
+   figure is named by the phone's alt text now) and the Key decision row.
+4. Why I built it. Each project shows its one-line use, Built with, and Open · Demo video · Code
+   on GitHub.
+5. About's last line (the internships it was looking for). No replacement: Dani writes one if
+   he wants it.
+6. The 12 screenshots only the case studies used, their imports and `SOURCES.md` rows, and the
+   links only they used (the three GitHub tours and Bitewise's two fix commits).
+
+Kept, at Dani's call: the loop phones' alt texts. `README.md` is updated to match;
+`DESIGN.md` and `PRODUCT.md` still describe the old page and wait for a later round. CLAUDE.md
+sections 3, 5 and 7, and a new rule, keep these from coming back.
+
+Tests follow: the number, case study and capture checks are gone; three new checks that each
+`/work/<slug>` answers 307 to `/#<slug>` and lands on the project. One test changed for a reason
+other than removal: at 390 the links now sit close enough to the phone that pressing Demo video
+no longer scrolls it off screen, so the dialog grows from the phone (as designed) instead of
+fading; the fade test now scrolls the phone away first and checks it is gone.
+
+Checks: 58 unit tests, 101 Playwright checks (smoke, sections, video, screenshots), the bracket
+check on 5 pages. Screenshots in `docs/screenshots/round-21`.
+
 ## Reviews
 
 ### Plan review, logic-checker (2026-11-25)

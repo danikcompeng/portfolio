@@ -1,5 +1,4 @@
-import { PageLink } from "./page-link";
-import { ascend, bitewise, flags, fmt, links, orbit, type Stat } from "@/content/site";
+import { ascend, bitewise, links, orbit } from "@/content/site";
 import { DemoVideo } from "./demo-video";
 import { ArrowUpRight } from "./icons";
 import { ascendLoop, bitewiseLoop, demos, orbitLoop, type Demo, type Loop } from "./media";
@@ -32,47 +31,26 @@ export function OutLink({
   );
 }
 
-/** Numbers as data: the floor in mono, the label in text. Sources live in content/site.ts. */
-export function Facts({ items }: { items: { stat: Stat; label: string }[] }) {
-  return (
-    <ul className="mt-6 flex flex-wrap content-start gap-x-6 gap-y-2">
-      {items.map(({ stat, label }) => (
-        <li key={label} className="flex items-baseline gap-2 text-[0.9375rem] text-ink-muted">
-          <span className="t-data text-[0.9375rem] font-medium text-ink">{fmt(stat)}</span>
-          {label}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 type App = {
   id: "bw" | "as" | "or";
   slug: "bitewise" | "ascend" | "orbit";
   name: string;
   line: string;
-  why: string;
   builtWith: string[];
-  decision: { title: string; body: string };
-  numbers: { stat: Stat; label: string }[];
   open: string;
   code: string;
   loop: Loop;
   demo: Demo;
-  video: { caption: string; alt: string };
+  video: { alt: string };
 };
 
-// The three apps (plans/portfolio.md, round 18): the same anatomy for each, none the main one.
-// At most two numbers each, from their sourced Stats. Ascend, Orbit, then Bitewise (round 20).
+// The three apps (plans/portfolio.md, rounds 18 and 21): the same anatomy for each, none the
+// main one: the one-line use, Built with, and the links. Ascend, Orbit, then Bitewise (round 20).
 const apps: App[] = [
   {
     id: "as",
     slug: "ascend",
     ...ascend,
-    numbers: [
-      { stat: ascend.stats.unitTests, label: "unit and database tests" },
-      { stat: ascend.stats.findings, label: "review findings" },
-    ],
     open: links.ascend,
     code: links.ascendCode,
     loop: ascendLoop,
@@ -82,10 +60,6 @@ const apps: App[] = [
     id: "or",
     slug: "orbit",
     ...orbit,
-    numbers: [
-      { stat: orbit.stats.unitTests, label: "unit tests" },
-      { stat: orbit.stats.findings, label: "review findings" },
-    ],
     open: links.orbit,
     code: links.orbitCode,
     loop: orbitLoop,
@@ -95,10 +69,6 @@ const apps: App[] = [
     id: "bw",
     slug: "bitewise",
     ...bitewise,
-    numbers: [
-      { stat: bitewise.stats.unitTests, label: "unit tests" },
-      { stat: bitewise.stats.codeReviews, label: "code reviews" },
-    ],
     open: links.bitewise,
     code: links.bitewiseCode,
     loop: bitewiseLoop,
@@ -108,16 +78,6 @@ const apps: App[] = [
 
 // The phone's width per layout (keep in sync with .project-media in app/globals.css).
 const SIZES = "(min-width: 1100px) 340px, min(72vw, 300px)";
-
-/** Every project's case study link. The name tells the three apart, like "Demo video of Orbit". */
-function CaseStudyLink({ slug, name }: { slug: string; name: string }) {
-  if (!flags.caseStudy) return null;
-  return (
-    <PageLink href={`/work/${slug}`} className="text-link press" aria-label={`Read the case study of ${name}`}>
-      Read the case study
-    </PageLink>
-  );
-}
 
 function Project({ app }: { app: App }) {
   const { id, slug, name } = app;
@@ -132,7 +92,8 @@ function Project({ app }: { app: App }) {
 
       {/* The one visual: the app's loop in a phone. The Demo video grows out of it. */}
       <VideoProvider sources={app.loop.sources} start={app.loop.start} loopFrom={app.loop.loopFrom} lazy>
-        <figure className="project-media" data-demo-origin aria-labelledby={`${id}-caption`}>
+        {/* Named by the phone's own alt text; the caption holds only the pause button (round 21). */}
+        <figure className="project-media" data-demo-origin>
           <div role="img" aria-label={app.video.alt}>
             <Phone>
               <VideoLayer posters={app.loop.posters} sizes={SIZES} />
@@ -140,7 +101,6 @@ function Project({ app }: { app: App }) {
           </div>
           <figcaption className="project-caption">
             <PauseButton label={`Pause the ${name} video`} />
-            <span id={`${id}-caption`}>{app.video.caption}</span>
           </figcaption>
         </figure>
       </VideoProvider>
@@ -148,38 +108,14 @@ function Project({ app }: { app: App }) {
       <div className="project-body">
         <dl className="spec">
           <div>
-            <dt>Why I built it</dt>
-            <dd>{app.why}</dd>
-          </div>
-          <div>
             <dt>Built with</dt>
             <dd className="spec-tech">{app.builtWith.join(" · ")}</dd>
-          </div>
-          <div>
-            <dt>Key decision</dt>
-            {/* The title runs in, so no label ever stacks on it (finish review, round 18). */}
-            <dd className="text-ink-muted">
-              <strong className="font-semibold tracking-[-0.01em] text-ink">{app.decision.title}.</strong> {app.decision.body}
-            </dd>
-          </div>
-          <div>
-            <dt>Numbers</dt>
-            <dd>
-              <ul className="spec-numbers">
-                {app.numbers.map(({ stat, label }) => (
-                  <li key={label}>
-                    <span className="spec-number">{fmt(stat)}</span> {label}
-                  </li>
-                ))}
-              </ul>
-            </dd>
           </div>
         </dl>
 
         <div className="project-links">
           <OutLink href={app.open}>{`Open ${name}`}</OutLink>
           <DemoVideo name={name} demo={app.demo} />
-          <CaseStudyLink slug={slug} name={name} />
           <OutLink href={app.code} label={`Code on GitHub for ${name}`}>
             Code on GitHub
           </OutLink>

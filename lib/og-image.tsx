@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-// The link previews (app/opengraph-image.tsx and app/work/*/opengraph-image.tsx), in the site's
+// The link preview (app/opengraph-image.tsx), in the site's
 // dark look (round 20): the near-black stage with its fine dot grid, each app's colour as a soft
 // glow, hairlines, Geist for the words and Geist Mono for the labels.
 const [regular, semibold, mono, monoSemibold] = await Promise.all([
@@ -149,31 +149,5 @@ export function homeOgImage(name: string, line: string, apps: Product[]) {
         {p.name}
       </div>
     )),
-  });
-}
-
-/**
- * A case study's preview: "Bitewise: cheap meals that hit your macros" draws Bitewise as a mono
- * label in its colour and the rest, capitalised, as the headline; the URL is the page's own.
- */
-export function caseStudyOgImage(title: string, app: Product, slug: string) {
-  const phrase = title.slice(title.indexOf(":") + 1).trim();
-  const headline = phrase.charAt(0).toUpperCase() + phrase.slice(1);
-  return render({
-    top: "Dani Kainikkara",
-    glows: [app],
-    children: (
-      <>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: "Geist Mono", fontSize: 28, color: app.color }}>
-          <Dot color={app.color} />
-          {`${app.name} · case study`}
-        </div>
-        {/* In mono, like the line on the home card: Satori spaces Geist's words unevenly. */}
-        <div style={{ marginTop: 28, maxWidth: 1040, fontFamily: "Geist Mono", fontSize: 62, fontWeight: 600, lineHeight: 1.08, letterSpacing: "-0.03em" }}>
-          {headline}
-        </div>
-      </>
-    ),
-    footer: <div style={{ display: "flex" }}>{`${SITE}/work/${slug}`}</div>,
   });
 }

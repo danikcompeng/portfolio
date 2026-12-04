@@ -1,8 +1,8 @@
 // Runs after `next build` (npm "postbuild"): fails the build if a "[" placeholder reaches
 // anything a visitor or a screen reader gets: the visible text of a prerendered page, or the
 // alt, aria-label, title, placeholder and meta content attributes. Scripts and styles are
-// ignored, since the framework's own payloads are full of brackets. The home page and the
-// case studies must be among the pages checked (REQUIRED).
+// ignored, since the framework's own payloads are full of brackets. The home page must be
+// among the pages checked (REQUIRED).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, basename } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -55,12 +55,7 @@ const ROOTS = [".next/server", ".vercel/output"];
 
 // Pages that must be among those checked, so a page that stops prerendering can't slip by
 // unchecked. Matched by file name: the build hook may move the folders.
-const REQUIRED = [
-  { source: "app/page.tsx", html: "index.html" },
-  { source: "app/work/bitewise/page.tsx", html: "bitewise.html" },
-  { source: "app/work/ascend/page.tsx", html: "ascend.html" },
-  { source: "app/work/orbit/page.tsx", html: "orbit.html" },
-];
+const REQUIRED = [{ source: "app/page.tsx", html: "index.html" }];
 
 function main() {
   const files = ROOTS.map((r) => join(process.cwd(), r))
